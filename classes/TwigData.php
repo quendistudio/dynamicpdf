@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use JsonSerializable;
-use October\Rain\Database\Attach\File;
+use Winter\Storm\Database\Attach\File;
 use Stringable;
 use Traversable;
 use Twig\Markup;

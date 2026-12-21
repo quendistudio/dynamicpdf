@@ -2,7 +2,7 @@
 
 namespace Quendistudio\DynamicPDF\Classes;
 
-use October\Rain\Support\Traits\Singleton;
+use Winter\Storm\Support\Traits\Singleton;
 use System\Classes\PluginBase;
 use System\Classes\PluginManager;
 

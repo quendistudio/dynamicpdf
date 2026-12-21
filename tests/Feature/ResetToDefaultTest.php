@@ -2,8 +2,8 @@
 
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
-use October\Rain\Exception\ApplicationException;
-use October\Rain\Support\Facades\Flash;
+use Winter\Storm\Exception\ApplicationException;
+use Winter\Storm\Support\Facades\Flash;
 use Quendistudio\DynamicPDF\Classes\PDFManager;
 use Quendistudio\DynamicPDF\Controllers\Layouts;
 use Quendistudio\DynamicPDF\Controllers\Templates;

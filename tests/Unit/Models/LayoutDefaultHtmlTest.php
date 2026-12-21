@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Storage;
 use League\Flysystem\DecoratedAdapter;
 use League\Flysystem\Filesystem as Flysystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
-use October\Rain\Support\Facades\Yaml;
+use Winter\Storm\Support\Facades\Yaml;
 use Quendistudio\DynamicPDF\Classes\LocalFiles;
 use Quendistudio\DynamicPDF\Models\Layout;
 use System\Models\File;

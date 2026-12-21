@@ -1,8 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
-use October\Rain\Exception\ApplicationException;
-use October\Rain\Exception\ValidationException;
+use Winter\Storm\Exception\ApplicationException;
+use Winter\Storm\Exception\ValidationException;
 
 describe('Layout', function () {
     describe('server-local files', function () {

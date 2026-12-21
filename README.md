@@ -419,7 +419,7 @@ The backend PDF preview writes `storage/temp/log.htm` only when `app.debug` is o
 ### Embed image inside PDF template
 
 Prefer local files, which need no `enable_remote`: an attachment's local path, `|pdfasset`, or a data URI. `$file` is
-an `October\Rain\Database\Attach\File`:
+an `Winter\Storm\Database\Attach\File`:
 
 ```php
 return PDF::loadTemplate('renatio::invoice', ['file' => $file])->stream();

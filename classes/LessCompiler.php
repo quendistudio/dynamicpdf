@@ -7,7 +7,7 @@ use Less_Parser;
 use Less_Tree;
 use Less_Tree_Call;
 use Less_Tree_Import;
-use October\Rain\Exception\ApplicationException;
+use Winter\Storm\Exception\ApplicationException;
 
 /**
  * less.php resolves imports and file functions before dompdf's chroot applies, so the parsed

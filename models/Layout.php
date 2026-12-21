@@ -3,11 +3,11 @@
 namespace Quendistudio\DynamicPDF\Models;
 
 use Illuminate\Support\Arr;
-use October\Rain\Database\Model;
-use October\Rain\Database\Traits\Nullable;
-use October\Rain\Database\Traits\Validation;
-use October\Rain\Exception\ApplicationException;
-use October\Rain\Exception\ValidationException;
+use Winter\Storm\Database\Model;
+use Winter\Storm\Database\Traits\Nullable;
+use Winter\Storm\Database\Traits\Validation;
+use Winter\Storm\Exception\ApplicationException;
+use Winter\Storm\Exception\ValidationException;
 use Quendistudio\DynamicPDF\Classes\LessCompiler;
 use Quendistudio\DynamicPDF\Classes\PageNumbers;
 use Quendistudio\DynamicPDF\Classes\PDF;
@@ -35,13 +35,13 @@ use System\Models\File;
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property-read File|null $background_img
- * @property-read \October\Rain\Database\Collection<int, Template> $templates
+ * @property-read \Winter\Storm\Database\Collection<int, Template> $templates
  * @property-read string $html
  * @property-read int|null $templates_count
- * @property-read \October\Rain\Database\Collection<int, Revision> $revisions
+ * @property-read \Winter\Storm\Database\Collection<int, Revision> $revisions
  *
- * @method \October\Rain\Database\Relations\AttachOne background_img()
- * @method \October\Rain\Database\Relations\MorphMany translations()
+ * @method \Winter\Storm\Database\Relations\AttachOne background_img()
+ * @method \Winter\Storm\Database\Relations\MorphMany translations()
  */
 class Layout extends Model
 {

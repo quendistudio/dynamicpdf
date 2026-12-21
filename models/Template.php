@@ -7,10 +7,10 @@ use Dompdf\Adapter\CPDF;
 use Dompdf\Options;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Arr;
-use October\Rain\Database\Model;
-use October\Rain\Database\Traits\Nullable;
-use October\Rain\Database\Traits\Validation;
-use October\Rain\Exception\ValidationException;
+use Winter\Storm\Database\Model;
+use Winter\Storm\Database\Traits\Nullable;
+use Winter\Storm\Database\Traits\Validation;
+use Winter\Storm\Exception\ValidationException;
 use Quendistudio\DynamicPDF\Classes\PDF;
 use Quendistudio\DynamicPDF\Classes\PDFManager;
 use Quendistudio\DynamicPDF\Classes\PDFParser;
@@ -33,10 +33,10 @@ use Quendistudio\DynamicPDF\Traits\ValidatesContent;
  * @property \Carbon\Carbon|null $created_at
  * @property \Carbon\Carbon|null $updated_at
  * @property Layout|null $layout
- * @property-read \October\Rain\Database\Collection<int, Revision> $revisions
+ * @property-read \Winter\Storm\Database\Collection<int, Revision> $revisions
  * @property-read string $html
  *
- * @method \October\Rain\Database\Relations\MorphMany translations()
+ * @method \Winter\Storm\Database\Relations\MorphMany translations()
  */
 class Template extends Model
 {

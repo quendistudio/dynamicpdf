@@ -4,7 +4,7 @@ namespace Quendistudio\DynamicPDF\Classes;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
-use October\Rain\Support\Traits\Singleton;
+use Winter\Storm\Support\Traits\Singleton;
 
 /**
  * A model reaches the sandbox as an array, so a method, a lazy relation or an accessor outside

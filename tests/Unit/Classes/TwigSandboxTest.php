@@ -5,7 +5,7 @@ use Cms\Classes\Theme;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
-use October\Rain\Database\Model;
+use Winter\Storm\Database\Model;
 use Quendistudio\DynamicPDF\Classes\PDFManager;
 use Quendistudio\DynamicPDF\Classes\TwigRenderer;
 use Quendistudio\DynamicPDF\Models\Template;

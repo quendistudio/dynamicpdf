@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use October\Rain\Database\Schema\Blueprint;
+use Winter\Storm\Database\Schema\Blueprint;
 
 describe('add_unique_code_indexes', function () {
     beforeEach(function () {

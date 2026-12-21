@@ -4,7 +4,7 @@ use Backend\Facades\Backend;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
-use October\Rain\Exception\ForbiddenException;
+use Winter\Storm\Exception\ForbiddenException;
 use Quendistudio\DynamicPDF\Classes\PDFManager;
 use Quendistudio\DynamicPDF\Classes\SyncTemplates;
 use Quendistudio\DynamicPDF\Controllers\Layouts;

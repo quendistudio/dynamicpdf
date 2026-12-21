@@ -1,6 +1,6 @@
 <?php
 
-use October\Rain\Support\Facades\Site;
+use Winter\Storm\Support\Facades\Site;
 use Quendistudio\DynamicPDF\Classes\PDFManager;
 use Quendistudio\DynamicPDF\Classes\SyncTemplates;
 use Quendistudio\DynamicPDF\Models\Layout;

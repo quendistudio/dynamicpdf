@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Mockery\MockInterface;
-use October\Rain\Support\Facades\Site;
+use Winter\Storm\Support\Facades\Site;
 use RainLab\Translate\Classes\ThemeScanner;
 
 /**

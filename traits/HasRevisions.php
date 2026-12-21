@@ -13,9 +13,9 @@ use Throwable;
  * Each revision holds the content saved at its time by its author; the first one of a record is preceded by an
  * anonymous baseline with the content from before. Snapshots hold the default-locale values only.
  *
- * @method \October\Rain\Database\Relations\MorphMany revisions()
+ * @method \Winter\Storm\Database\Relations\MorphMany revisions()
  *
- * @mixin \October\Rain\Database\Model
+ * @mixin \Winter\Storm\Database\Model
  */
 trait HasRevisions
 {

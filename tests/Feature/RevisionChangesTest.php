@@ -3,7 +3,7 @@
 use Backend\Facades\Backend;
 use Illuminate\Http\Response;
 use Illuminate\Testing\TestResponse;
-use October\Rain\Exception\ForbiddenException;
+use Winter\Storm\Exception\ForbiddenException;
 use Quendistudio\DynamicPDF\Models\Revision;
 use Quendistudio\DynamicPDF\Tests\TestCase;
 

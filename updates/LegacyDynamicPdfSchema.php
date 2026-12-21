@@ -4,7 +4,7 @@ namespace Quendistudio\DynamicPDF\Updates;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use October\Rain\Database\Schema\Blueprint;
+use Winter\Storm\Database\Schema\Blueprint;
 use Quendistudio\DynamicPDF\Models\Layout;
 use Quendistudio\DynamicPDF\Models\Template;
 

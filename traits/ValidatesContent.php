@@ -6,7 +6,7 @@ use Quendistudio\DynamicPDF\Classes\TwigRenderer;
 use Twig\Error\Error as TwigError;
 
 /**
- * @mixin \October\Rain\Database\Model
+ * @mixin \Winter\Storm\Database\Model
  */
 trait ValidatesContent
 {

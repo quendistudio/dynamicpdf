@@ -1,6 +1,6 @@
 <?php
 
-use October\Rain\Exception\ValidationException;
+use Winter\Storm\Exception\ValidationException;
 use Quendistudio\DynamicPDF\Models\Template;
 
 describe('Template', function () {

@@ -1,8 +1,8 @@
 <?php
 
 use Backend\Facades\BackendAuth;
-use October\Rain\Exception\ForbiddenException;
-use October\Rain\Support\Facades\Yaml;
+use Winter\Storm\Exception\ForbiddenException;
+use Winter\Storm\Support\Facades\Yaml;
 use Quendistudio\DynamicPDF\Controllers\Layouts;
 use Quendistudio\DynamicPDF\Controllers\Templates;
 use Quendistudio\DynamicPDF\Models\Template;

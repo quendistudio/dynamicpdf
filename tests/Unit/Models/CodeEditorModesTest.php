@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Arr;
-use October\Rain\Support\Facades\Yaml;
+use Winter\Storm\Support\Facades\Yaml;
 
 describe('Code editor fields', function () {
     it('only use languages Ace ships a mode for', function (string $model) {

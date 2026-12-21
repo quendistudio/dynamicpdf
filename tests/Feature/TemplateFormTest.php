@@ -2,7 +2,7 @@
 
 use Backend\Facades\Backend;
 use Illuminate\Support\Facades\DB;
-use October\Rain\Support\Facades\Flash;
+use Winter\Storm\Support\Facades\Flash;
 
 describe('Template form', function () {
     it('names the configured dompdf paper defaults in the empty size and orientation options', function () {

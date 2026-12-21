@@ -3,7 +3,7 @@
 namespace Quendistudio\DynamicPDF\Classes;
 
 use Illuminate\Database\Eloquent\Collection;
-use October\Rain\Exception\ApplicationException;
+use Winter\Storm\Exception\ApplicationException;
 use Quendistudio\DynamicPDF\Models\Layout;
 use Quendistudio\DynamicPDF\Models\Template;
 use Throwable;

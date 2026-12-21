@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\View;
-use October\Rain\Exception\ApplicationException;
+use Winter\Storm\Exception\ApplicationException;
 use Quendistudio\DynamicPDF\Classes\FailureLog;
 use Quendistudio\DynamicPDF\Classes\LocaleScope;
 use Throwable;
@@ -14,7 +14,7 @@ use Throwable;
 /**
  * @method static Builder<static> followingView()
  *
- * @mixin \October\Rain\Database\Model
+ * @mixin \Winter\Storm\Database\Model
  */
 trait FollowsView
 {

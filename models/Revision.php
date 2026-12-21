@@ -5,7 +5,7 @@ namespace Quendistudio\DynamicPDF\Models;
 use Backend\Models\Preference;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Config;
-use October\Rain\Database\Model;
+use Winter\Storm\Database\Model;
 
 /**
  * @property int $id

@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\File as Filesystem;
-use October\Rain\Exception\ValidationException;
+use Winter\Storm\Exception\ValidationException;
 use Quendistudio\DynamicPDF\Controllers\Layouts;
 use Quendistudio\DynamicPDF\Controllers\Templates;
 use Quendistudio\DynamicPDF\Models\Layout;

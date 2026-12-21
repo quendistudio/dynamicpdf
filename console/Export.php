@@ -4,7 +4,7 @@ namespace Quendistudio\DynamicPDF\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use October\Rain\Exception\ApplicationException;
+use Winter\Storm\Exception\ApplicationException;
 use Quendistudio\DynamicPDF\Classes\ExportTemplates;
 use Symfony\Component\Console\Output\OutputInterface;
 

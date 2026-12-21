@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\File as Files;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use League\Flysystem\Local\LocalFilesystemAdapter;
-use October\Rain\Database\Attach\File;
+use Winter\Storm\Database\Attach\File;
 
 class LocalFiles
 {

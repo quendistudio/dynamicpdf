@@ -1,6 +1,6 @@
 <?php
 
-use October\Rain\Support\Facades\Site;
+use Winter\Storm\Support\Facades\Site;
 use Quendistudio\DynamicPDF\Classes\SyncTemplates;
 
 describe('Layout form', function () {
