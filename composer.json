@@ -1,11 +1,11 @@
 {
-    "name": "renatio/dynamicpdf-plugin",
-    "type": "october-plugin",
-    "description": "October HTML to PDF converter using dompdf library.",
-    "homepage": "https://octobercms.com/plugin/renatio-dynamicpdf",
+    "name": "quendistudio/dynamicpdf",
+    "type": "winter-plugin",
+    "description": "Winter HTML to PDF converter using dompdf library.",
+    "homepage": "https://github.com/quendistudio/dynamicpdf",
     "keywords": [
-        "octobercms-plugin",
-        "octobercms",
+        "wintercms-plugin",
+        "wintercms",
         "php",
         "laravel",
         "pdf",
@@ -19,9 +19,10 @@
         }
     ],
     "require": {
-        "october/rain": "^3.0|^4.0",
+        "winter/storm": "~1.2.0",
         "composer/installers": "^1.0|^2.0",
-        "barryvdh/laravel-dompdf": "^3.1"
+        "dompdf/dompdf": "^3.1.0",
+        "barryvdh/laravel-dompdf": "^3.1.2"
     },
     "config": {
         "allow-plugins": {
