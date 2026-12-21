@@ -1,7 +1,7 @@
 <?php
 
 use October\Rain\Support\Facades\Site;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
 
 describe('Translated template form', function () {
     it('keeps a view-driven template following its view when a translation is saved', function () {

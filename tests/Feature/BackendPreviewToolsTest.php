@@ -2,10 +2,10 @@
 
 use Illuminate\Support\Facades\File as Filesystem;
 use October\Rain\Exception\ValidationException;
-use Renatio\DynamicPDF\Controllers\Layouts;
-use Renatio\DynamicPDF\Controllers\Templates;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Controllers\Layouts;
+use Quendistudio\DynamicPDF\Controllers\Templates;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 use System\Models\File;
 
 describe('Backend preview tools', function () {

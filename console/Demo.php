@@ -1,14 +1,14 @@
 <?php
 
-namespace Renatio\DynamicPDF\Console;
+namespace Quendistudio\DynamicPDF\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
-use Renatio\DynamicPDF\Plugin;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Plugin;
 use System\Models\Parameter;
 
 class Demo extends Command

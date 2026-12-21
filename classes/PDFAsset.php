@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
@@ -40,7 +40,7 @@ class PDFAsset
         $file = $this->pluginFile($path);
 
         if ($file === null) {
-            Log::warning("Renatio.DynamicPDF pdfasset ignored [{$path}], it is not a file inside the plugins directory.");
+            Log::warning("Quendistudio.DynamicPDF pdfasset ignored [{$path}], it is not a file inside the plugins directory.");
 
             return '';
         }

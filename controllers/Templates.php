@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Controllers;
+namespace Quendistudio\DynamicPDF\Controllers;
 
 use Backend\Behaviors\FormController;
 use Backend\Behaviors\ListController;
@@ -9,11 +9,10 @@ use Backend\Facades\Backend;
 use Backend\Facades\BackendAuth;
 use Illuminate\Http\RedirectResponse;
 use October\Rain\Exception\ApplicationException;
-use October\Rain\Exception\ForbiddenException;
 use October\Rain\Support\Facades\Flash;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
-use Renatio\DynamicPDF\Traits\ManagesViewRecords;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Traits\ManagesViewRecords;
 
 class Templates extends Controller
 {
@@ -22,7 +21,7 @@ class Templates extends Controller
     protected const LIST_MODELS = ['templates' => Template::class, 'layouts' => Layout::class];
 
     /** @var array<int, string> */
-    public $requiredPermissions = ['renatio.dynamicpdf.manage_templates'];
+    public $requiredPermissions = ['quendistudio.dynamicpdf.manage_templates'];
 
     /** @var array<int, class-string> */
     public $implement = [
@@ -49,20 +48,20 @@ class Templates extends Controller
         parent::__construct();
 
         $this->setSettingsContext();
-        $this->addJs('/plugins/renatio/dynamicpdf/assets/js/preview.js?v=3');
-        $this->addJs('/plugins/renatio/dynamicpdf/assets/js/variables.js?v=8');
-        $this->addCss('/plugins/renatio/dynamicpdf/assets/css/revisions.css?v=5');
-        $this->addCss('/plugins/renatio/dynamicpdf/assets/css/editor.css?v=4');
+        $this->addJs('/plugins/quendistudio/dynamicpdf/assets/js/preview.js?v=3');
+        $this->addJs('/plugins/quendistudio/dynamicpdf/assets/js/variables.js?v=9');
+        $this->addCss('/plugins/quendistudio/dynamicpdf/assets/css/revisions.css?v=5');
+        $this->addCss('/plugins/quendistudio/dynamicpdf/assets/css/editor.css?v=4');
     }
 
     protected static function canManageLayouts(): bool
     {
-        return (bool) BackendAuth::userHasAccess(self::permission('layouts'));
+        return (bool) BackendAuth::getUser()?->hasAccess(self::permission('layouts'));
     }
 
     protected static function permission(string $definition): string
     {
-        return "renatio.dynamicpdf.manage_{$definition}";
+        return "quendistudio.dynamicpdf.manage_{$definition}";
     }
 
     protected static function definitionOf(Template|Layout $record): string
@@ -87,9 +86,9 @@ class Templates extends Controller
         $this->checkListPermission($definition, 'create');
         $copy = $this->findListRecord($definition)->duplicate();
 
-        Flash::success(trans('renatio.dynamicpdf::lang.templates.duplicate_success'));
+        Flash::success(trans('quendistudio.dynamicpdf::lang.templates.duplicate_success'));
 
-        return Backend::redirect("renatio/dynamicpdf/{$definition}/update/{$copy->id}");
+        return Backend::redirect("quendistudio/dynamicpdf/{$definition}/update/{$copy->id}");
     }
 
     /**
@@ -101,7 +100,7 @@ class Templates extends Controller
         $this->checkListPermission($definition, 'update');
         $this->resetToView($this->findListRecord($definition));
 
-        Flash::success(e(trans('renatio.dynamicpdf::lang.templates.reset_success')));
+        Flash::success(e(trans('quendistudio.dynamicpdf::lang.templates.reset_success')));
 
         return $this->listRefresh($definition);
     }
@@ -116,12 +115,12 @@ class Templates extends Controller
         $model = $this->findListRecord($definition);
 
         if ($model->hasView()) {
-            throw new ApplicationException(trans('renatio.dynamicpdf::lang.templates.delete_view_refused'));
+            throw new ApplicationException(trans('quendistudio.dynamicpdf::lang.templates.delete_view_refused'));
         }
 
         $model->delete();
 
-        Flash::success(e(trans('renatio.dynamicpdf::lang.templates.delete_success')));
+        Flash::success(e(trans('quendistudio.dynamicpdf::lang.templates.delete_success')));
 
         return $this->listRefresh($definition);
     }
@@ -135,12 +134,12 @@ class Templates extends Controller
     {
         $permission = self::permission((string) $definition);
 
-        if (BackendAuth::userHasAccess("{$permission}.update")) {
+        if (BackendAuth::getUser()?->hasAccess("{$permission}.update")) {
             return null;
         }
 
-        if (BackendAuth::userHasAccess("{$permission}.preview")) {
-            return "renatio/dynamicpdf/{$definition}/preview/{$record->id}";
+        if (BackendAuth::getUser()?->hasAccess("{$permission}.preview")) {
+            return "quendistudio/dynamicpdf/{$definition}/preview/{$record->id}";
         }
 
         return ['clickable' => false];
@@ -155,15 +154,15 @@ class Templates extends Controller
 
     protected function checkListPermission(string $definition, string $action): void
     {
-        if (! BackendAuth::userHasAccess(self::permission($definition) . ".{$action}")) {
-            throw new ForbiddenException;
+        if (! BackendAuth::getUser()?->hasAccess(self::permission($definition) . ".{$action}")) {
+            throw new ApplicationException(trans('backend::lang.page.access_denied.label'));
         }
     }
 
     protected function findListRecord(string $definition): Template|Layout
     {
         if ($definition === 'layouts' && ! self::canManageLayouts()) {
-            throw new ForbiddenException;
+            throw new ApplicationException(trans('backend::lang.page.access_denied.label'));
         }
 
         $id = (int) post('id');

@@ -4,8 +4,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 describe('create_revisions_table', function () {
+    beforeEach(fn () => useLegacyDynamicPdfTables());
+    afterEach(fn () => applyQuendistudioDynamicPdfSchema());
+
     it('drops the table and creates it again', function () {
-        $migration = require plugins_path('renatio/dynamicpdf/updates/20261012_0002_create_revisions_table.php');
+        $migration = dynamicPdfUpdate('20261012_0002_create_revisions_table.php');
 
         $migration->down();
 
@@ -17,7 +20,7 @@ describe('create_revisions_table', function () {
     });
 
     it('runs again over the table an install of the renamed 8.1.0 already has', function () {
-        $migration = require plugins_path('renatio/dynamicpdf/updates/20261012_0002_create_revisions_table.php');
+        $migration = dynamicPdfUpdate('20261012_0002_create_revisions_table.php');
         DB::table('renatio_dynamicpdf_revisions')->insert(['revisionable_type' => 'x', 'revisionable_id' => 1, 'data' => '{}']);
 
         $migration->up();

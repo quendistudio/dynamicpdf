@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\View;

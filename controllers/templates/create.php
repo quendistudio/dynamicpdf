@@ -9,4 +9,22 @@
     </ul>
 <?php Block::endPut() ?>
 
-<?= $this->formRenderDesign() ?>
+<?php if (! $this->fatalError) : ?>
+    <?= Form::open(['class' => 'layout', 'data-change-monitor' => 'true']) ?>
+
+    <div class="layout-row">
+        <?= $this->formRender() ?>
+    </div>
+
+    <?= $this->makePartial('form_buttons') ?>
+
+    <?= Form::close() ?>
+<?php else: ?>
+    <p class="flash-message static error"><?= e($this->fatalError) ?></p>
+    <p>
+        <a href="<?= e($this->listUrl()) ?>"
+           class="btn btn-default">
+            <?= e($this->listLabel('return')) ?>
+        </a>
+    </p>
+<?php endif ?>

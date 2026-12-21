@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Exception;
 use Less_Parser;
@@ -30,14 +30,14 @@ class LessCompiler
             $seen = [];
 
             if ($this->readsFiles((fn () => $this->rules)->call($parser), $seen)) {
-                throw new ApplicationException(trans('renatio.dynamicpdf::lang.layout.css_reads_files'));
+                throw new ApplicationException(trans('quendistudio.dynamicpdf::lang.layout.css_reads_files'));
             }
 
             return $parser->getCss();
         } catch (ApplicationException $e) {
             throw $e;
         } catch (Exception $e) {
-            throw new ApplicationException(trans('renatio.dynamicpdf::lang.layout.css_invalid') . ' ' . $this->describe($e));
+            throw new ApplicationException(trans('quendistudio.dynamicpdf::lang.layout.css_invalid') . ' ' . $this->describe($e));
         }
     }
 

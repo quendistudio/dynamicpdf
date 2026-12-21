@@ -2,10 +2,10 @@
 
 use Backend\Facades\Backend;
 use Illuminate\Support\Facades\DB;
-use Renatio\DynamicPDF\Controllers\Layouts;
-use Renatio\DynamicPDF\Controllers\Templates;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Controllers\Layouts;
+use Quendistudio\DynamicPDF\Controllers\Templates;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 
 describe('List actions', function () {
     beforeEach(fn () => actingAsPdfManager());
@@ -22,7 +22,7 @@ describe('List actions', function () {
     it('asks before duplicating from the list and names the record', function () {
         $this->createTemplate(['title' => 'Invoice']);
         $this->createLayout(['name' => 'Letterhead']);
-        $confirm = fn (string $name): string => 'data-request-confirm="' . e(trans('renatio.dynamicpdf::lang.templates.duplicate_confirm', ['name' => $name])) . '"';
+        $confirm = fn (string $name): string => 'data-request-confirm="' . e(trans('quendistudio.dynamicpdf::lang.templates.duplicate_confirm', ['name' => $name])) . '"';
 
         expect((new Templates)->run('index', ['templates'])->getContent())->toContain($confirm('Invoice'))
             ->and((new Templates)->run('index', ['layouts'])->getContent())->toContain($confirm('Letterhead'));
@@ -42,7 +42,7 @@ describe('List actions', function () {
 
         $this->listAction('onResetRecord', ['id' => $template->id, 'definition' => 'templates'])->assertOk();
 
-        $row = DB::table('renatio_dynamicpdf_pdf_templates')->where('id', $template->id)->first();
+        $row = DB::table('quendistudio_dynamicpdf_pdf_templates')->where('id', $template->id)->first();
 
         expect($row?->is_custom)->toBeFalsy()
             ->and((string) $row?->content_html)->toContain('from view');
@@ -59,7 +59,7 @@ describe('List actions', function () {
         $list = (new Templates)->run('index', ['templates'])->getContent();
 
         expect(substr_count($list, 'data-request="onResetRecord"'))->toBe(1)
-            ->and($list)->toContain(e(trans('renatio.dynamicpdf::lang.templates.reset_confirm', ['name' => 'Edited'])))
+            ->and($list)->toContain(e(trans('quendistudio.dynamicpdf::lang.templates.reset_confirm', ['name' => 'Edited'])))
             ->and($list)->not->toContain('data-request="onDeleteRecord"')
             ->and((new Templates)->run('update', [$untouched->id])->getContent())->not->toContain('onResetDefault')
             ->and((new Templates)->run('update', [$customised->id])->getContent())->toContain('onResetDefault');
@@ -71,7 +71,7 @@ describe('List actions', function () {
 
         $response = $this->listAction('onDeleteRecord', ['id' => $template->id, 'definition' => 'templates']);
 
-        expect($response->getContent())->toContain(trans('renatio.dynamicpdf::lang.templates.delete_view_refused'))
+        expect($response->getContent())->toContain(trans('quendistudio.dynamicpdf::lang.templates.delete_view_refused'))
             ->and(Template::find($template->id))->not->toBeNull();
     });
 
@@ -105,8 +105,8 @@ describe('List actions', function () {
             ->and(Layout::find($layout->id))->not->toBeNull()
             ->and(Template::whereLayoutId($layout->id)->exists())->toBeTrue();
     })->with([
-        'from the list' => ['renatio/dynamicpdf/templates', 'onDeleteRecord'],
-        'from the form' => ['renatio/dynamicpdf/layouts/update/:id', 'onDelete'],
+        'from the list' => ['quendistudio/dynamicpdf/templates', 'onDeleteRecord'],
+        'from the form' => ['quendistudio/dynamicpdf/layouts/update/:id', 'onDelete'],
     ]);
 
     it('disables deleting a layout that templates use and names the count', function () {
@@ -117,12 +117,12 @@ describe('List actions', function () {
 
         $list = (new Templates)->run('index', ['layouts'])->getContent();
         $form = (new Layouts)->run('update', [$used->id])->getContent();
-        $confirm = fn (string $name): string => e(trans('renatio.dynamicpdf::lang.templates.delete_confirm', ['name' => $name]));
+        $confirm = fn (string $name): string => e(trans('quendistudio.dynamicpdf::lang.templates.delete_confirm', ['name' => $name]));
 
         expect($list)->toContain($confirm('Free layout'))
             ->not->toContain($confirm('Used layout'))
-            ->toContain(e(trans('renatio.dynamicpdf::lang.layout.delete_used_by', ['count' => 2])))
-            ->and($form)->toContain(e(trans('renatio.dynamicpdf::lang.layout.delete_used_by', ['count' => 2])))
+            ->toContain(e(trans('quendistudio.dynamicpdf::lang.layout.delete_used_by', ['count' => 2])))
+            ->and($form)->toContain(e(trans('quendistudio.dynamicpdf::lang.layout.delete_used_by', ['count' => 2])))
             ->not->toContain($confirm('Used layout'));
     });
 

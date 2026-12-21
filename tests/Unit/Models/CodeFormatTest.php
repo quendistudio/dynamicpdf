@@ -2,14 +2,14 @@
 
 describe('Code format', function () {
     it('refuses a code with spaces', function (string $create) {
-        expect($this->validationErrors(fn () => $this->{$create}(['code' => 'review test code with spaces']))->first('code'))->toBe(trans('renatio.dynamicpdf::lang.templates.code_format'));
+        expect($this->validationErrors(fn () => $this->{$create}(['code' => 'review test code with spaces']))->first('code'))->toBe(trans('quendistudio.dynamicpdf::lang.templates.code_format'));
     })->with(['createTemplate', 'createLayout']);
 
     it('accepts the codes registered views and their copies use', function (string $create, string $code) {
         expect($this->{$create}(['code' => $code])->exists)->toBeTrue();
     })->with(['createTemplate', 'createLayout'])->with([
         'acme.shop::pdf.order_confirmation',
-        'renatio.dynamicpdf::pdf.layouts.default_copy2',
+        'quendistudio.dynamicpdf::pdf.layouts.default_copy2',
         'Acme.Shop::pdf/order-confirmation',
         'pdf.invoice',
     ]);

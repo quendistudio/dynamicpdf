@@ -1,10 +1,10 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 class Events
 {
-    public const BEFORE_RENDER = 'renatio.dynamicpdf.beforeRender';
+    public const BEFORE_RENDER = 'quendistudio.dynamicpdf.beforeRender';
 
-    public const AFTER_RENDER = 'renatio.dynamicpdf.afterRender';
+    public const AFTER_RENDER = 'quendistudio.dynamicpdf.afterRender';
 }

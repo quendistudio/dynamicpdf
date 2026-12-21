@@ -1,10 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Artisan;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 
 describe('dynamicpdf:check', function () {
     it('passes with the default configuration', function () {
@@ -64,10 +64,10 @@ describe('dynamicpdf:check', function () {
     });
 
     it('fails for a registered code without a view file', function () {
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.nowhere']);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.nowhere']);
 
         expect(Artisan::call('dynamicpdf:check'))->toBe(1)
-            ->and(Artisan::output())->toContain('renatio.dynamicpdf::pdf.nowhere');
+            ->and(Artisan::output())->toContain('quendistudio.dynamicpdf::pdf.nowhere');
     });
 
     it('lists customized records whose content matches their view apart from whitespace', function () {

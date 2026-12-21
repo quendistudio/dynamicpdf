@@ -1,10 +1,9 @@
-<?php
+<?php namespace Quendistudio\DynamicPDF\Updates;
 
-use Illuminate\Support\Facades\Schema;
-use October\Rain\Database\Schema\Blueprint;
-use October\Rain\Database\Updates\Migration;
+use Schema;
+use Winter\Storm\Database\Updates\Migration;
 
-return new class extends Migration
+class AddSampleDataToTemplatesTable extends Migration
 {
     /**
      * Guarded because the script was on master under the untagged 8.0.4 and 8.0.5 before
@@ -16,7 +15,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('renatio_dynamicpdf_pdf_templates', function (Blueprint $table) {
+        Schema::table('renatio_dynamicpdf_pdf_templates', function ($table) {
             $table->text('sample_data')->nullable();
         });
     }
@@ -27,8 +26,8 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('renatio_dynamicpdf_pdf_templates', function (Blueprint $table) {
+        Schema::table('renatio_dynamicpdf_pdf_templates', function ($table) {
             $table->dropColumn('sample_data');
         });
     }
-};
+}

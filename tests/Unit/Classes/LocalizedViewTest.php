@@ -1,7 +1,7 @@
 <?php
 
-use Renatio\DynamicPDF\Classes\SyncTemplates;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Models\Template;
 
 function renderHtml(string $code, ?string $locale = null): string
 {
@@ -30,7 +30,7 @@ describe('Localized view files', function () {
 
         it('renders a view that is not synchronized yet', function (bool $translated, string $expected) {
             Template::whereCode('localized::pdf.invoice')->delete();
-            config(['multisite.features.renatio_dynamicpdf_template' => $translated]);
+            config(['multisite.features.quendistudio_dynamicpdf_template' => $translated]);
 
             expect(renderHtml('localized::pdf.invoice', 'de'))->toContain($expected);
         })->with([
@@ -65,7 +65,7 @@ describe('Localized view files', function () {
 
             expect($template->code)->toBe('localized::pdf.invoice')
                 ->and($template->content_html)->toBe('<p>Deutsche Rechnung</p>')
-                ->and(Db::table('renatio_dynamicpdf_pdf_templates')->where('code', 'localized::pdf.invoice')->value('content_html'))
+                ->and(Db::table('quendistudio_dynamicpdf_pdf_templates')->where('code', 'localized::pdf.invoice')->value('content_html'))
                 ->toBe('<p>English invoice</p>');
         });
     });

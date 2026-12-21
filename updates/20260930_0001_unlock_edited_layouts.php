@@ -1,27 +1,27 @@
-<?php
+<?php namespace Quendistudio\DynamicPDF\Updates;
 
-use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Schema;
-use October\Rain\Database\Updates\Migration;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\PDFParser;
+use Arr;
+use Db;
+use Log;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\PDFParser;
+use Schema;
+use Winter\Storm\Database\Updates\Migration;
 
 /**
  * Unlocks layouts edited before 9.0.0, which never cleared is_locked, before locked layouts start following their view.
  * An install that ran 8.1.0 runs it again after is_locked became is_custom, so it then does nothing.
  */
-return new class extends Migration
+class UnlockEditedLayouts extends Migration
 {
     protected const LAYOUTS = 'renatio_dynamicpdf_pdf_layouts';
 
-    protected const OWN_VIEWS = 'renatio.dynamicpdf::';
+    protected const OWN_VIEWS = 'quendistudio.dynamicpdf::';
 
     protected const PRE_8_1_MISSING_NAME = '???';
 
     /**
-     * sha256 of every renatio.dynamicpdf::pdf.layouts.* view in the Git history, see fingerprint().
+     * sha256 of every quendistudio.dynamicpdf::pdf.layouts.* view in the Git history, see fingerprint().
      */
     protected const SHIPPED_FINGERPRINTS = [
         '445a3ce85022da614ea096324e6998dc4ab93224ddcb626b9779ce409060ff8b',
@@ -42,18 +42,18 @@ return new class extends Migration
         try {
             $views = PDFManager::instance()->listRegisteredLayouts();
         } catch (Throwable $e) {
-            Log::warning("Renatio.DynamicPDF could not list the registered layouts, only layouts matching a shipped view stay locked: {$e->getMessage()}");
+            Log::warning("Quendistudio.DynamicPDF could not list the registered layouts, only layouts matching a shipped view stay locked: {$e->getMessage()}");
             $views = [];
         }
 
-        $rows = DB::table(self::LAYOUTS)
+        $rows = Db::table(self::LAYOUTS)
             ->where('is_locked', true)
             ->get(['id', 'code', 'name', 'content_html', 'content_css']);
 
         $edited = $rows->reject(fn (stdClass $row): bool => $this->isUnedited($row, $views[$row->code] ?? null))->pluck('id');
 
         if ($edited->isNotEmpty()) {
-            DB::table(self::LAYOUTS)->whereIn('id', $edited->all())->update(['is_locked' => false]);
+            Db::table(self::LAYOUTS)->whereIn('id', $edited->all())->update(['is_locked' => false]);
         }
     }
 
@@ -103,4 +103,4 @@ return new class extends Migration
 
         return hash('sha256', $normalize($name) . "\0" . $normalize($html) . "\0" . $normalize($css));
     }
-};
+}

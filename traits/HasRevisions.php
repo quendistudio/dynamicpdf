@@ -1,12 +1,12 @@
 <?php
 
-namespace Renatio\DynamicPDF\Traits;
+namespace Quendistudio\DynamicPDF\Traits;
 
 use Backend\Facades\BackendAuth;
 use Backend\Models\User;
 use DateTimeInterface;
 use Illuminate\Support\Facades\Log;
-use Renatio\DynamicPDF\Models\Revision;
+use Quendistudio\DynamicPDF\Models\Revision;
 use Throwable;
 
 /**
@@ -117,7 +117,7 @@ trait HasRevisions
             $this->createRevision($data, $user instanceof User ? $user : null, now());
             $this->pruneRevisions();
         } catch (Throwable $e) {
-            Log::warning("Renatio.DynamicPDF could not record a revision of {$this->code}: {$e->getMessage()}", ['exception' => $e]);
+            Log::warning("Quendistudio.DynamicPDF could not record a revision of {$this->code}: {$e->getMessage()}", ['exception' => $e]);
         }
     }
 
@@ -191,7 +191,7 @@ trait HasRevisions
     {
         $revision = $this->revisions()->make([
             'user_id' => $user?->id,
-            'user_name' => $user ? (trim($user->full_name) ?: (string) $user->getLogin()) : null,
+            'user_name' => $user ? (trim((string) $user->full_name) ?: (string) $user->login) : null,
             'data' => $data,
         ]);
 

@@ -2,9 +2,9 @@
 
 use Illuminate\Support\Facades\DB;
 use October\Rain\Exception\ValidationException;
-use Renatio\DynamicPDF\Classes\PDFWrapper;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
-use Renatio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Classes\PDFWrapper;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Models\Layout;
 
 describe('Layout page numbers', function () {
     beforeEach(function () {
@@ -39,7 +39,7 @@ describe('Layout page numbers', function () {
 
     it('ignores an unknown position from a view file instead of failing the render', function () {
         $layout = ($this->layoutWith)();
-        DB::table('renatio_dynamicpdf_pdf_layouts')->where('id', $layout->id)->update(['page_numbers' => 'bottom']);
+        DB::table('quendistudio_dynamicpdf_pdf_layouts')->where('id', $layout->id)->update(['page_numbers' => 'bottom']);
         $code = ($this->templateOn)($layout);
 
         expect(($this->render)(fn (PDFWrapper $pdf) => $pdf->loadTemplate($code)))->toStartWith('%PDF');

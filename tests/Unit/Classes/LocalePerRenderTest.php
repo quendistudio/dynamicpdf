@@ -7,7 +7,7 @@ describe('Locale per render', function () {
     beforeEach(fn () => app()->setLocale('en'));
 
     it('renders a template in the given locale and restores the previous one', function () {
-        $this->createTemplate(['code' => 'acme::pdf.invoice', 'content_html' => "{{ 'renatio.dynamicpdf::lang.templates.label'|trans }} {{ locale }}"]);
+        $this->createTemplate(['code' => 'acme::pdf.invoice', 'content_html' => "{{ 'quendistudio.dynamicpdf::lang.templates.label'|trans }} {{ locale }}"]);
 
         $wrapper = app('dynamicpdf')->loadTemplate('acme::pdf.invoice', locale: 'pl');
 
@@ -27,21 +27,21 @@ describe('Locale per render', function () {
 
     it('treats an empty locale as no locale', function () {
         app()->setLocale('pl');
-        $this->createTemplate(['code' => 'acme::pdf.invoice', 'content_html' => "{{ 'renatio.dynamicpdf::lang.templates.label'|trans }} [{{ locale }}]"]);
+        $this->createTemplate(['code' => 'acme::pdf.invoice', 'content_html' => "{{ 'quendistudio.dynamicpdf::lang.templates.label'|trans }} [{{ locale }}]"]);
 
         expect(app('dynamicpdf')->loadTemplate('acme::pdf.invoice', locale: '')->getDomPDF()->outputHtml())->toContain('Szablony [pl]');
     });
 
     it('restores the previous locale when parsing fails', function () {
         $template = $this->createTemplate(['code' => 'acme::pdf.broken']);
-        DB::table('renatio_dynamicpdf_pdf_templates')->where('id', $template->id)->update(['content_html' => '{{ name']);
+        DB::table('quendistudio_dynamicpdf_pdf_templates')->where('id', $template->id)->update(['content_html' => '{{ name']);
 
         expect(fn () => app('dynamicpdf')->loadTemplate('acme::pdf.broken', locale: 'pl'))->toThrow(SyntaxError::class)
             ->and(app()->getLocale())->toBe('en');
     });
 
     it('renders a layout in the given locale', function () {
-        $this->createLayout(['code' => 'acme::pdf.layouts.default', 'content_html' => "<html><body>{{ 'renatio.dynamicpdf::lang.templates.label'|trans }}</body></html>"]);
+        $this->createLayout(['code' => 'acme::pdf.layouts.default', 'content_html' => "<html><body>{{ 'quendistudio.dynamicpdf::lang.templates.label'|trans }}</body></html>"]);
 
         $wrapper = app('dynamicpdf')->loadLayout('acme::pdf.layouts.default', locale: 'de');
 

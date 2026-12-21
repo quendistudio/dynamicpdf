@@ -1,15 +1,13 @@
-<?php
+<?php namespace Quendistudio\DynamicPDF\Updates;
 
-namespace Renatio\DynamicPDF\Updates;
-
-use Illuminate\Support\Facades\DB;
-use October\Rain\Database\Updates\Migration;
+use Db;
+use Winter\Storm\Database\Updates\Migration;
 
 class FixCustomTemplatesError extends Migration
 {
     public function up(): void
     {
-        DB::table('renatio_dynamicpdf_pdf_templates')
+        Db::table('renatio_dynamicpdf_pdf_templates')
             ->update(['is_custom' => 1]);
     }
 

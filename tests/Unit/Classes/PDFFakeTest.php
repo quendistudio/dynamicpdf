@@ -1,7 +1,7 @@
 <?php
 
 use PHPUnit\Framework\AssertionFailedError;
-use Renatio\DynamicPDF\Classes\PDF;
+use Quendistudio\DynamicPDF\Classes\PDF;
 
 describe('PDF::fake()', function () {
     it('records renders without needing the template and answers with an empty PDF response', function () {

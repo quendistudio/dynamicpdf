@@ -1,11 +1,9 @@
 # Dynamic PDF Plugin
 
-Create and edit PDF templates for [October CMS](https://octobercms.com) in the backend — HTML and Twig in, a
+Create and edit PDF templates for [Winter CMS](https://wintercms.com) in the backend — HTML and Twig in, a
 document out.
 
-**Demo URL:** https://october-demo.renatio.com/backend/backend/auth/signin  
-**Login:** dynamicpdf  
-**Password:** dynamicpdf
+This is a Winter CMS 1.2 fork of [Renatio.DynamicPDF](https://github.com/mplodowski/dynamicpdf-plugin), ported onto the 9.0.1 codebase.
 
 Templates and layouts live in the database or in view files shipped by your plugins, and are rendered to PDF with
 [dompdf](https://github.com/dompdf/dompdf) through [barryvdh/laravel-dompdf](https://github.com/barryvdh/laravel-dompdf).
@@ -23,22 +21,14 @@ Templates and layouts live in the database or in view files shipped by your plug
 
 ## Requirements
 
-PHP 8.2+ and October CMS 4.4+.
+PHP 8.1+ and Winter CMS 1.2+.
 
-Templates render in October's Twig sandbox (see [Twig environment](#twig-environment)). Still, grant the **Create** and
+Templates render in Winter's Twig sandbox (see [Twig environment](#twig-environment)). Still, grant the **Create** and
 **Update** permissions for templates and layouts to trusted users only.
-
-## Like this plugin?
-
-If you like this plugin, give this plugin a Like or Make donation with [PayPal](https://www.paypal.me/mplodowski).
-
-## My other plugins
-
-Please check my other [plugins](https://octobercms.com/author/Renatio).
 
 ## Support
 
-Please use [GitHub Issues Page](https://github.com/mplodowski/dynamicpdf-plugin/issues) to report any issues with
+Please use the [GitHub Issues Page](https://github.com/quendistudio/dynamicpdf/issues) to report any issues with
 plugin.
 
 > Reviews should not be used for getting support or reporting bugs, if you need support please use the Plugin support
@@ -51,8 +41,8 @@ from [www.flaticon.com](https://www.flaticon.com/).
 
 ## Installation
 
-- `php artisan plugin:install Renatio.DynamicPDF`, or
-- `composer require renatio/dynamicpdf-plugin` followed by `php artisan october:migrate`.
+- `php artisan plugin:install Quendistudio.DynamicPDF`, or
+- `composer require quendistudio/dynamicpdf` followed by `php artisan winter:up`.
 
 ## Upgrading
 
@@ -64,7 +54,7 @@ Create a template under *Settings > PDF > PDF Templates* (or run `php artisan dy
 `acme.shop::pdf.invoice` and the markup `<h1>Invoice {{ number }}</h1>`, then render it:
 
 ```php
-use Renatio\DynamicPDF\Classes\PDF;
+use Quendistudio\DynamicPDF\Classes\PDF;
 
 return PDF::loadTemplate('acme.shop::pdf.invoice', ['number' => '2026/1'])->stream('invoice.pdf');
 ```
@@ -128,7 +118,7 @@ sections, **configuration** and **HTML markup**:
 
 ```twig
 title = "Invoice"
-layout = "renatio.demo::pdf.layouts.default"
+layout = "quendistudio.demo::pdf.layouts.default"
 description = "Invoice template"
 size = "a4"
 orientation = "portrait"
@@ -165,16 +155,16 @@ Return the view names from `Plugin.php`:
 public function registerPDFTemplates()
 {
     return [
-        'renatio.demo::pdf.invoice',
-        'renatio.demo::pdf.resume',
+        'quendistudio.demo::pdf.invoice',
+        'quendistudio.demo::pdf.resume',
     ];
 }
 
 public function registerPDFLayouts()
 {
     return [
-        'renatio.demo::pdf.layouts.invoice',
-        'renatio.demo::pdf.layouts.resume',
+        'quendistudio.demo::pdf.layouts.invoice',
+        'quendistudio.demo::pdf.layouts.resume',
     ];
 }
 ```
@@ -196,20 +186,12 @@ Templates use the CMS Twig environment when the Cms module is installed and a th
 content blocks available), otherwise the system Twig environment. Plugin filters and functions from
 `registerMarkupTags` work in both; Cms-module tags such as `|theme`, `|page` and `{% partial %}` need the Cms module.
 
-Both run in October's Twig sandbox regardless of `cms.safe_mode`. Templates receive plain data:
+Both run in Winter's Twig sandbox. This fork keeps live models, so accessors, methods and relations work as in 8.x.
+`config()`, `env()`, `response()`, `redirect()`, `abort()`, `ajaxHandler()`, `flash()`, `dump()`, `form_*` and macro
+functions and the `{% flash %}` and `{% cache %}` tags are rejected; filters such as `map` take only arrow functions;
+object methods cannot be static or receive PHP function names.
 
-- models become arrays of their visible attributes, `$appends` accessors and already loaded relations; collections
-  become arrays; dates stay dates; attachments keep `path` and `url`;
-- model methods and lazy-loaded relations are unavailable — eager-load with `with()`, add accessors to `$appends`, or
-  pass arrays; models, queries and relations returned by other plugins' functions allow no method calls either;
-- `config()`, `env()`, `response()`, `redirect()`, `abort()`, `ajaxHandler()`, `flash()`, `dump()`, `form_*` and macro
-  functions and the `{% flash %}` and `{% cache %}` tags are rejected; filters such as `map` take only arrow functions;
-  object methods cannot be static or receive PHP function names.
-
-A model method, lazy relation or accessor outside `$appends` renders as empty, and the log gets a warning naming the
-template, line and model.
-
-Set `DYNAMICPDF_SANDBOX=false` (`sandbox` in `config/renatio/dynamicpdf.php`) only when everyone who can edit templates
+Set `DYNAMICPDF_SANDBOX=false` (`sandbox` in `config/quendistudio/dynamicpdf.php`) only when everyone who can edit templates
 may run code on the server.
 
 ### Plugin assets
@@ -252,11 +234,11 @@ inside `{{ }}` / `{% %}`; Ctrl+Space lists all of them.
 
 | Event                             | Payload                                                      | Return value                                                  |
 |-----------------------------------|--------------------------------------------------------------|---------------------------------------------------------------|
-| `renatio.dynamicpdf.beforeRender` | `PDFWrapper $pdf`, `Template\|Layout $model`, `array $data`  | an array merged on top of the render data                     |
-| `renatio.dynamicpdf.afterRender`  | `PDFWrapper $pdf`, `Template\|Layout $model`, `string $html` | a string replacing the HTML for the next listener and the PDF |
+| `quendistudio.dynamicpdf.beforeRender` | `PDFWrapper $pdf`, `Template\|Layout $model`, `array $data`  | an array merged on top of the render data                     |
+| `quendistudio.dynamicpdf.afterRender`  | `PDFWrapper $pdf`, `Template\|Layout $model`, `string $html` | a string replacing the HTML for the next listener and the PDF |
 
 ```php
-Event::listen('renatio.dynamicpdf.beforeRender', function ($pdf, $model, array $data) {
+Event::listen('quendistudio.dynamicpdf.beforeRender', function ($pdf, $model, array $data) {
     if ($model->code !== 'acme.shop::pdf.invoice' || ! isset($data['order'])) {
         return;
     }
@@ -336,12 +318,12 @@ setter throws `UnexpectedValueException`.
 ### Self-signed certificates
 
 Remote resources are fetched with full TLS verification. On a development host set `DYNAMICPDF_ALLOW_SELF_SIGNED=true`
-(`allow_self_signed_certificates` in `config/renatio/dynamicpdf.php`) for every wrapper, including `loadHTML()` and
+(`allow_self_signed_certificates` in `config/quendistudio/dynamicpdf.php`) for every wrapper, including `loadHTML()` and
 after `setOptions()`, or call `allowSelfSignedCertificates()` for one document. Both are ignored in production.
 
 ## Methods
 
-All methods are available through the facade `Renatio\DynamicPDF\Classes\PDF`.
+All methods are available through the facade `Quendistudio\DynamicPDF\Classes\PDF`.
 
 | Method                                                                                                                                         | Description                                                                                                                                                      |
 |------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -500,7 +482,7 @@ than displayed (the demo invoice makes 192 px and shows 96 px).
 <img src="{{ pdf_qr(invoice.url, {size: 300, color: '#1f2937', error_correction: 'medium'}) }}" width="100">
 ```
 
-Barcode types: `EAN13`, `EAN8`, `UPCA`, `C128`, `C39` (constants of `Renatio\DynamicPDF\Classes\Codes`). Arguments are
+Barcode types: `EAN13`, `EAN8`, `UPCA`, `C128`, `C39` (constants of `Quendistudio\DynamicPDF\Classes\Codes`). Arguments are
 positional. A missing package, unsupported type, non-positive or non-integer size, or text the code cannot hold (wrong
 EAN-13 check digit, non-ASCII, too long for QR) stops the render with an explanatory message.
 
@@ -578,13 +560,13 @@ public function onDownload()
 In your plugin's controller:
 
 ```php
-use October\Rain\Exception\ForbiddenException;
-use Renatio\DynamicPDF\Classes\PDF;
+use Quendistudio\DynamicPDF\Classes\PDF;
+use Winter\Storm\Exception\ApplicationException;
 
 public function update_onDownloadInvoice($recordId)
 {
     if (! $this->user->hasAccess('acme.shop.orders.invoice')) {
-        throw new ForbiddenException;
+        throw new ApplicationException(trans('backend::lang.page.access_denied.label'));
     }
 
     $order = $this->formFindModelObject($recordId);
@@ -597,7 +579,12 @@ public function update_onDownloadInvoice($recordId)
 And in the update form toolbar (`controllers/orders/update.php`):
 
 ```php
-<?= Ui::ajaxButton(label: 'Download invoice', handler: 'onDownloadInvoice', class: 'btn-default') ?>
+<button
+    type="button"
+    class="btn btn-default"
+    data-request="onDownloadInvoice">
+    Download invoice
+</button>
 ```
 
 The PDF shows the saved record, not unsaved form changes. Register the permission in `Plugin::registerPermissions()`.
@@ -608,7 +595,7 @@ dompdf supports CSS 2.1 and parts of CSS 3, without flexbox or grid. For those, 
 `PDF::parseTemplate()` to another tool such as Gotenberg or Browsershot:
 
 ```php
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Models\Template;
 
 $html = PDF::parseTemplate(Template::byCode('acme.shop::pdf.invoice'), ['order' => $order]);
 ```
@@ -663,7 +650,7 @@ then throws. Do not combine `PDF::fake()` with `PDF::shouldReceive()`, which rep
 
 ## Console commands
 
-Run `dynamicpdf:sync` and `dynamicpdf:check` after `october:migrate` on every deployment.
+Run `dynamicpdf:sync` and `dynamicpdf:check` after `winter:up` on every deployment.
 
 `php artisan dynamicpdf:sync` synchronizes registered views and lists what was created, updated or failed and which
 non-customized templates are no longer registered. `--prune` deletes those (with translations) after confirmation;
@@ -737,7 +724,7 @@ used, and lists what it kept.
 ### Render PDF in browser
 
 ```php
-use Renatio\DynamicPDF\Classes\PDF;
+use Quendistudio\DynamicPDF\Classes\PDF;
 
 public function pdf()
 {
@@ -775,7 +762,7 @@ and clear the application cache:
 
 ```php
 'features' => [
-    'renatio_dynamicpdf_template' => true,
+    'quendistudio_dynamicpdf_template' => true,
 ],
 ```
 
@@ -818,7 +805,7 @@ Available [paper sizes](https://github.com/dompdf/dompdf/blob/master/src/Adapter
 ### PDF on CMS page
 
 ```php
-use Renatio\DynamicPDF\Classes\PDF;
+use Quendistudio\DynamicPDF\Classes\PDF;
 
 function onStart()
 {
@@ -860,7 +847,7 @@ Twig, so `|pdfasset` works only in the HTML. Repeat the rule for `OpenSans-Bold.
 <style>
 @font-face {
     font-family: 'Open Sans';
-    src: url('{{ 'plugins/renatio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf'|pdfasset }}');
+    src: url('{{ 'plugins/quendistudio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf'|pdfasset }}');
 }
 
 body {

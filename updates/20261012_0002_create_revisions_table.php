@@ -1,10 +1,9 @@
-<?php
+<?php namespace Quendistudio\DynamicPDF\Updates;
 
-use Illuminate\Support\Facades\Schema;
-use October\Rain\Database\Schema\Blueprint;
-use October\Rain\Database\Updates\Migration;
+use Schema;
+use Winter\Storm\Database\Updates\Migration;
 
-return new class extends Migration
+class CreateRevisionsTable extends Migration
 {
     /**
      * Guarded because the script shipped as 8.1.0 before moving to 9.0.0, so an install that ran it there runs it
@@ -16,7 +15,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::create('renatio_dynamicpdf_revisions', function (Blueprint $table) {
+        Schema::create('renatio_dynamicpdf_revisions', function ($table) {
             $table->id();
             $table->morphs('revisionable', 'renatio_dynamicpdf_revisions_revisionable_index');
             $table->unsignedInteger('user_id')->nullable();
@@ -30,4 +29,4 @@ return new class extends Migration
     {
         Schema::dropIfExists('renatio_dynamicpdf_revisions');
     }
-};
+}

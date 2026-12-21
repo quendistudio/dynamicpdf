@@ -1,15 +1,14 @@
 <?php
 
-namespace Renatio\DynamicPDF\Traits;
+namespace Quendistudio\DynamicPDF\Traits;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\View;
-use October\Rain\Database\Traits\Translatable;
 use October\Rain\Exception\ApplicationException;
-use Renatio\DynamicPDF\Classes\FailureLog;
-use System\Classes\SiteManager;
+use Quendistudio\DynamicPDF\Classes\FailureLog;
+use Quendistudio\DynamicPDF\Classes\LocaleScope;
 use Throwable;
 
 /**
@@ -19,7 +18,7 @@ use Throwable;
  */
 trait FollowsView
 {
-    use Translatable;
+    use TranslatableFallback;
 
     protected bool $viewReadFailed = false;
 
@@ -151,7 +150,7 @@ trait FollowsView
         $view = $this->getView();
 
         if (! $view) {
-            throw new ApplicationException(trans("renatio.dynamicpdf::lang.{$this->langGroup()}.not_found", ['code' => $this->code]));
+            throw new ApplicationException(trans("quendistudio.dynamicpdf::lang.{$this->langGroup()}.not_found", ['code' => $this->code]));
         }
 
         $this->fillFromView($view);
@@ -179,12 +178,12 @@ trait FollowsView
     {
         $this->viewReadFailed = true;
 
-        FailureLog::instance()->logOnce(static::class, $this->code, "Renatio.DynamicPDF could not read the view of {$this->code}: {$e->getMessage()}", $e);
+        FailureLog::instance()->logOnce(static::class, $this->code, "Quendistudio.DynamicPDF could not read the view of {$this->code}: {$e->getMessage()}", $e);
     }
 
     public function isTranslatableEnabled(): bool
     {
-        return (bool) config('multisite.features.renatio_dynamicpdf_template', false);
+        return (bool) config('multisite.features.quendistudio_dynamicpdf_template', false);
     }
 
     public function fillFromLocalizedView(?string $locale): void
@@ -216,7 +215,7 @@ trait FollowsView
             $view = substr($view, $position + 2);
         }
 
-        foreach (SiteManager::instance()->getLocaleKeyChain($locale) as $localeKey) {
+        foreach (LocaleScope::localeKeyChain($locale) as $localeKey) {
             $segments = explode('.', $view);
             array_splice($segments, -1, 0, $localeKey);
             $candidate = $namespace . implode('.', $segments);
@@ -261,7 +260,7 @@ trait FollowsView
         }
 
         if (! $this->hasView()) {
-            $fields->_view_status->hidden();
+            $fields->_view_status->hidden = true;
 
             return;
         }
@@ -273,9 +272,10 @@ trait FollowsView
             default => 'view_follows',
         };
 
-        $fields->_view_status
-            ->mode($customised ? 'warning' : 'info')
-            ->text(trans("renatio.dynamicpdf::lang.{$this->langGroup()}.{$key}"));
+        $fields->_view_status->config = array_merge((array) $fields->_view_status->config, [
+            'mode' => $customised ? 'warning' : 'info',
+            'text' => trans("quendistudio.dynamicpdf::lang.{$this->langGroup()}.{$key}"),
+        ]);
     }
 
     protected function langGroup(): string

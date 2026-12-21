@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Twig\Environment;
 use Twig\Extension\AbstractExtension;

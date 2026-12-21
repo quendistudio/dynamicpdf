@@ -3,7 +3,7 @@
 use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
-use Renatio\DynamicPDF\Classes\PDFWrapper;
+use Quendistudio\DynamicPDF\Classes\PDFWrapper;
 use Symfony\Component\Mime\Email;
 
 describe('Output helpers', function () {

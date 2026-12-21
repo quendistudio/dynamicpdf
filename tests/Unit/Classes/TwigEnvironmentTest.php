@@ -4,7 +4,7 @@ use Cms\Classes\Controller;
 use Cms\Classes\Theme;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
-use Renatio\DynamicPDF\Classes\PDFTwigController;
+use Quendistudio\DynamicPDF\Classes\PDFTwigController;
 use Twig\Environment;
 use Twig\Error\SyntaxError;
 use Twig\TwigFunction;

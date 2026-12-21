@@ -1,16 +1,16 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Illuminate\Database\Eloquent\Collection;
 use October\Rain\Exception\ApplicationException;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 use Throwable;
 
 class ExportTemplates
 {
-    public const FORMAT = 'renatio-dynamicpdf';
+    public const FORMAT = 'quendistudio-dynamicpdf';
 
     public const VERSION = 1;
 

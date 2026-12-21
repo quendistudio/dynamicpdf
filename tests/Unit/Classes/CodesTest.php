@@ -4,8 +4,8 @@ use Endroid\QrCode\ErrorCorrectionLevel;
 use Endroid\QrCode\QrCode;
 use Illuminate\Support\Facades\Artisan;
 use Picqer\Barcode\BarcodeGeneratorPNG;
-use Renatio\DynamicPDF\Classes\Codes;
-use Renatio\DynamicPDF\Controllers\Templates;
+use Quendistudio\DynamicPDF\Classes\Codes;
+use Quendistudio\DynamicPDF\Controllers\Templates;
 use Twig\Error\RuntimeError;
 
 describe('pdf_qr()', function () {

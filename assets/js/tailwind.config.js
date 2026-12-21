@@ -1,7 +1,7 @@
 module.exports = {
     purge: [
-        './plugins/renatio/dynamicpdf/views/pdf/*.htm',
-        './plugins/renatio/dynamicpdf/views/pdf/layouts/*.htm',
+        './plugins/quendistudio/dynamicpdf/views/pdf/*.htm',
+        './plugins/quendistudio/dynamicpdf/views/pdf/layouts/*.htm',
     ],
     darkMode: false,
     theme: {

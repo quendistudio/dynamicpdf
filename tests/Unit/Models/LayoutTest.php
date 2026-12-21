@@ -34,10 +34,10 @@ describe('Layout', function () {
 
         it('never compiles a stored layout that reads one', function (string $css) {
             $layout = $this->createLayout();
-            DB::table('renatio_dynamicpdf_pdf_layouts')->where('id', $layout->id)->update(['content_css' => sprintf($css, $this->secret)]);
+            DB::table('quendistudio_dynamicpdf_pdf_layouts')->where('id', $layout->id)->update(['content_css' => sprintf($css, $this->secret)]);
 
             expect(fn () => $layout->fresh()->getCSS())
-                ->toThrow(ApplicationException::class, trans('renatio.dynamicpdf::lang.layout.css_reads_files'));
+                ->toThrow(ApplicationException::class, trans('quendistudio.dynamicpdf::lang.layout.css_reads_files'));
         })->with('file reading LESS');
 
         it('refuses to save a layout that reads one', function (string $css) {

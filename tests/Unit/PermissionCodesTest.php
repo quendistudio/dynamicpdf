@@ -3,10 +3,10 @@
 use Backend\Facades\BackendAuth;
 use October\Rain\Exception\ForbiddenException;
 use October\Rain\Support\Facades\Yaml;
-use Renatio\DynamicPDF\Controllers\Layouts;
-use Renatio\DynamicPDF\Controllers\Templates;
-use Renatio\DynamicPDF\Models\Template;
-use Renatio\DynamicPDF\Plugin;
+use Quendistudio\DynamicPDF\Controllers\Layouts;
+use Quendistudio\DynamicPDF\Controllers\Templates;
+use Quendistudio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Plugin;
 
 const PERMISSION_SOURCES = ['Plugin.php', 'classes', 'console', 'controllers', 'listeners', 'models', 'traits', 'views'];
 
@@ -27,7 +27,7 @@ function pluginSourceMatches(string $pattern, array $paths = PERMISSION_SOURCES)
  */
 function scanPluginSources(string $pattern, array $paths): array
 {
-    $root = plugins_path('renatio/dynamicpdf');
+    $root = plugins_path('quendistudio/dynamicpdf');
     $matches = [];
 
     foreach ($paths as $path) {
@@ -59,7 +59,7 @@ describe('Permission codes', function () {
             [Templates::class, Layouts::class],
         ));
 
-        expect(array_diff(pluginSourceMatches('/(renatio\.dynamicpdf\.manage_[a-z_]+(?:\.[a-z]+)?)/'), $this->registered))->toBe([])
+        expect(array_diff(pluginSourceMatches('/(quendistudio\.dynamicpdf\.manage_[a-z_]+(?:\.[a-z]+)?)/'), $this->registered))->toBe([])
             ->and(array_diff([...$settings, ...$required], $this->registered))->toBe([]);
     });
 
@@ -91,7 +91,7 @@ describe('Permission codes', function () {
 
         foreach ($this->definitions as $definition) {
             foreach ($suffixes as $suffix) {
-                $checked[] = "renatio.dynamicpdf.manage_{$definition}.{$suffix}";
+                $checked[] = "quendistudio.dynamicpdf.manage_{$definition}.{$suffix}";
             }
         }
 
@@ -101,19 +101,19 @@ describe('Permission codes', function () {
     });
 
     it('maps every form permission a controller checks to a registered code', function (string $definition, array $paths) {
-        $permissions = Yaml::parseFile(plugins_path("renatio/dynamicpdf/controllers/{$definition}/config_form.yaml"))['permissions'];
+        $permissions = Yaml::parseFile(plugins_path("quendistudio/dynamicpdf/controllers/{$definition}/config_form.yaml"))['permissions'];
 
         expect(array_keys($permissions))->toEqualCanonicalizing(pluginSourceMatches('/[\'"](model[A-Z][A-Za-z]+)[\'"]/', $paths))
             ->and(array_diff($permissions, $this->registered))->toBe([])
             ->and(array_values(array_unique($permissions)))->toHaveSameSize($permissions)
-            ->each->toStartWith("renatio.dynamicpdf.manage_{$definition}.");
+            ->each->toStartWith("quendistudio.dynamicpdf.manage_{$definition}.");
     })->with([
         'templates' => ['templates', ['controllers/Templates.php', 'controllers/templates', 'traits']],
         'layouts, which falls back to the templates views' => ['layouts', ['controllers/Layouts.php', 'controllers/layouts', 'controllers/templates', 'traits']],
     ]);
 
     it('grants exactly the registered codes of every list definition on upgrade', function () {
-        $migration = new ReflectionClass(require plugins_path('renatio/dynamicpdf/updates/20260930_0002_grant_granular_permissions.php'));
+        $migration = new ReflectionClass(dynamicPdfUpdate('20260930_0002_grant_granular_permissions.php'));
         $parents = $migration->getConstant('PARENTS');
         $children = $migration->getConstant('CHILDREN');
         $granted = [...$parents, ...array_merge(...array_map(
@@ -122,6 +122,6 @@ describe('Permission codes', function () {
         ))];
 
         expect($granted)->toEqualCanonicalizing($this->registered)
-            ->and(str_replace('renatio.dynamicpdf.manage_', '', $parents))->toEqualCanonicalizing($this->definitions);
+            ->and(str_replace('quendistudio.dynamicpdf.manage_', '', $parents))->toEqualCanonicalizing($this->definitions);
     });
 });

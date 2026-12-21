@@ -2,7 +2,7 @@
 
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;
-use Renatio\DynamicPDF\Classes\TwigRenderer;
+use Quendistudio\DynamicPDF\Classes\TwigRenderer;
 
 describe('Sandbox warnings', function () {
     beforeEach(function () {

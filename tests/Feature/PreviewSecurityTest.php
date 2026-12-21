@@ -21,7 +21,7 @@ describe('PDF preview', function () {
         if ($path === 'unsaved') {
             $this->previewUnsaved($model, $record->id, ['content_html' => $record->content_html], 'pdf')->assertOk();
         } else {
-            $this->get(Backend::url("renatio/dynamicpdf/{$model}/previewpdf/{$record->id}"))->assertOk();
+            $this->get(Backend::url("quendistudio/dynamicpdf/{$model}/previewpdf/{$record->id}"))->assertOk();
         }
 
         expect(file_exists($this->marker))->toBeFalse();

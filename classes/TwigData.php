@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use BackedEnum;
 use Carbon\Carbon;
@@ -90,7 +90,7 @@ class TwigData
     {
         $keys = array_keys($model->getAttributes());
         $relations = $model->getRelations();
-        $appends = $model->getAppends();
+        $appends = array_merge($model->getAppends(), $model->getMutatedAttributes());
 
         if ($model instanceof File) {
             $appends[] = 'url';

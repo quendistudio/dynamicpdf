@@ -6,7 +6,8 @@ use October\Rain\Database\Schema\Blueprint;
 
 describe('add_unique_code_indexes', function () {
     beforeEach(function () {
-        (require plugins_path('renatio/dynamicpdf/updates/20261012_0001_replace_is_locked_with_is_custom_on_layouts.php'))->down();
+        useLegacyDynamicPdfTables();
+        dynamicPdfUpdate('20261012_0001_replace_is_locked_with_is_custom_on_layouts.php')->down();
 
         foreach (['renatio_dynamicpdf_pdf_templates', 'renatio_dynamicpdf_pdf_layouts'] as $name) {
             Schema::table($name, function (Blueprint $table) use ($name) {
@@ -16,6 +17,8 @@ describe('add_unique_code_indexes', function () {
             });
         }
     });
+
+    afterEach(fn () => applyQuendistudioDynamicPdfSchema());
 
     it('keeps the customised template, the locked layout and repoints the orphaned template', function () {
         $keptLayout = DB::table('renatio_dynamicpdf_pdf_layouts')->insertGetId([
@@ -34,7 +37,7 @@ describe('add_unique_code_indexes', function () {
             'layout_id' => $losingLayout,
         ]);
 
-        (require plugins_path('renatio/dynamicpdf/updates/20260907_0002_add_unique_code_indexes.php'))->up();
+        dynamicPdfUpdate('20260907_0002_add_unique_code_indexes.php')->up();
 
         expect(DB::table('renatio_dynamicpdf_pdf_templates')->where('code', 'acme::invoice')->pluck('id')->all())
             ->toBe([$keptTemplate])
@@ -58,7 +61,7 @@ describe('add_unique_code_indexes', function () {
             }
         });
 
-        $migration = require plugins_path('renatio/dynamicpdf/updates/20260907_0002_add_unique_code_indexes.php');
+        $migration = dynamicPdfUpdate('20260907_0002_add_unique_code_indexes.php');
         $migration->up();
         $migration->down();
         $migration->up();
@@ -71,7 +74,7 @@ describe('add_unique_code_indexes', function () {
             $table->index('code', 'legacy_code_idx');
         });
 
-        $migration = require plugins_path('renatio/dynamicpdf/updates/20260907_0002_add_unique_code_indexes.php');
+        $migration = dynamicPdfUpdate('20260907_0002_add_unique_code_indexes.php');
         $migration->up();
         $migration->up();
 

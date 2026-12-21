@@ -1,12 +1,12 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Backend\Classes\FormField;
 use Illuminate\Support\Str;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Revision;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Revision;
+use Quendistudio\DynamicPDF\Models\Template;
 
 class RevisionHistory
 {

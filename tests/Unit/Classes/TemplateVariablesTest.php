@@ -1,9 +1,9 @@
 <?php
 
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\TemplateVariables;
-use Renatio\DynamicPDF\Classes\TwigRenderer;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\TemplateVariables;
+use Quendistudio\DynamicPDF\Classes\TwigRenderer;
+use Quendistudio\DynamicPDF\Models\Template;
 
 /**
  * @param  list<array{label: string, snippet: string, description: string|null}>|null  $entries

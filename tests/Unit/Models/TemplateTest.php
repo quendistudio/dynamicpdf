@@ -1,7 +1,7 @@
 <?php
 
 use October\Rain\Exception\ValidationException;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Models\Template;
 
 describe('Template', function () {
     it('survives a fetch without the code column', function () {

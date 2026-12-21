@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Models;
+namespace Quendistudio\DynamicPDF\Models;
 
 use ArrayObject;
 use Dompdf\Adapter\CPDF;
@@ -11,13 +11,13 @@ use October\Rain\Database\Model;
 use October\Rain\Database\Traits\Nullable;
 use October\Rain\Database\Traits\Validation;
 use October\Rain\Exception\ValidationException;
-use Renatio\DynamicPDF\Classes\PDF;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\PDFParser;
-use Renatio\DynamicPDF\Traits\Duplicates;
-use Renatio\DynamicPDF\Traits\FollowsView;
-use Renatio\DynamicPDF\Traits\HasRevisions;
-use Renatio\DynamicPDF\Traits\ValidatesContent;
+use Quendistudio\DynamicPDF\Classes\PDF;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\PDFParser;
+use Quendistudio\DynamicPDF\Traits\Duplicates;
+use Quendistudio\DynamicPDF\Traits\FollowsView;
+use Quendistudio\DynamicPDF\Traits\HasRevisions;
+use Quendistudio\DynamicPDF\Traits\ValidatesContent;
 
 /**
  * @property int $id
@@ -47,7 +47,7 @@ class Template extends Model
     use ValidatesContent;
     use Validation;
 
-    public const LAYOUT_CACHE = 'renatio.dynamicpdf.layouts';
+    public const LAYOUT_CACHE = 'quendistudio.dynamicpdf.layouts';
 
     public const VIEW_FIELDS = ['title' => 'title', 'description' => 'description', 'content_html' => 'content_html', 'layout' => 'layout_id', 'size' => 'size', 'orientation' => 'orientation'];
 
@@ -55,7 +55,7 @@ class Template extends Model
 
     public const REVISION_ATTACHMENTS = [];
 
-    public $table = 'renatio_dynamicpdf_pdf_templates';
+    public $table = 'quendistudio_dynamicpdf_pdf_templates';
 
     /** @var array<int, string> */
     public $translatable = ['title', 'content_html'];
@@ -88,12 +88,12 @@ class Template extends Model
 
     /** @var array<string, string> */
     public $attributeNames = [
-        'content_html' => 'renatio.dynamicpdf::lang.templates.content_html',
+        'content_html' => 'quendistudio.dynamicpdf::lang.templates.content_html',
     ];
 
     /** @var array<string, string> */
     public $customMessages = [
-        'code.regex' => 'renatio.dynamicpdf::lang.templates.code_format',
+        'code.regex' => 'quendistudio.dynamicpdf::lang.templates.code_format',
     ];
 
     /**
@@ -231,8 +231,8 @@ class Template extends Model
     public static function getOrientationOptions(): array
     {
         return [
-            'portrait' => 'renatio.dynamicpdf::lang.orientation.portrait',
-            'landscape' => 'renatio.dynamicpdf::lang.orientation.landscape',
+            'portrait' => 'quendistudio.dynamicpdf::lang.orientation.portrait',
+            'landscape' => 'quendistudio.dynamicpdf::lang.orientation.landscape',
         ];
     }
 
@@ -267,11 +267,15 @@ class Template extends Model
         $orientation = Arr::get(self::getOrientationOptions(), $orientation);
 
         if (isset($fields->size) && is_string($size)) {
-            $fields->size->emptyOption(trans('renatio.dynamicpdf::lang.options.default', ['value' => self::sizeLabel($size)]));
+            $fields->size->config = array_merge((array) $fields->size->config, [
+                'emptyOption' => trans('quendistudio.dynamicpdf::lang.options.default', ['value' => self::sizeLabel($size)]),
+            ]);
         }
 
         if (isset($fields->orientation) && $orientation) {
-            $fields->orientation->emptyOption(trans('renatio.dynamicpdf::lang.options.default', ['value' => trans($orientation)]));
+            $fields->orientation->config = array_merge((array) $fields->orientation->config, [
+                'emptyOption' => trans('quendistudio.dynamicpdf::lang.options.default', ['value' => trans($orientation)]),
+            ]);
         }
     }
 }

@@ -7,7 +7,7 @@ describe('Preview PDF action', function () {
         actingAsPdfManager();
         $record = $definition === 'templates' ? $this->createTemplate() : $this->createLayout();
 
-        $response = $this->get(Backend::url("renatio/dynamicpdf/{$definition}/previewpdf/{$record->id}"));
+        $response = $this->get(Backend::url("quendistudio/dynamicpdf/{$definition}/previewpdf/{$record->id}"));
 
         expect($response->status())->toBe(200)
             ->and($response->headers->get('Content-Type'))->toBe('application/pdf');
@@ -19,7 +19,7 @@ describe('Preview HTML action', function () {
         actingAsPdfManager();
         $template = $this->createTemplate(['size' => 'a4', 'orientation' => 'landscape']);
 
-        $html = $this->get(Backend::url("renatio/dynamicpdf/templates/preview/{$template->id}"))->assertOk()->getContent();
+        $html = $this->get(Backend::url("quendistudio/dynamicpdf/templates/preview/{$template->id}"))->assertOk()->getContent();
 
         expect($html)->toContain('width: 1123px; height: 794px;');
     });
@@ -28,7 +28,7 @@ describe('Preview HTML action', function () {
         actingAsPdfManager();
         $template = $this->createTemplate(['size' => 'custom', 'orientation' => 'portrait']);
 
-        $html = $this->get(Backend::url("renatio/dynamicpdf/templates/preview/{$template->id}"))->assertOk()->getContent();
+        $html = $this->get(Backend::url("quendistudio/dynamicpdf/templates/preview/{$template->id}"))->assertOk()->getContent();
 
         expect($html)->toContain('width: 816px; height: 1056px;');
     });

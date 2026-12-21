@@ -1,18 +1,18 @@
-<?php
+<?php namespace Quendistudio\DynamicPDF\Updates;
 
+use Db;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use October\Rain\Database\Updates\Migration;
+use Winter\Storm\Database\Updates\Migration;
 
 /**
  * Grants the granular permissions to everyone who had the parent one. October stores no unchecked permission, so a
  * narrowed role looks never granted: once any granular permission is stored, nothing is granted.
  */
-return new class extends Migration
+class GrantGranularPermissions extends Migration
 {
     protected const TABLES = ['backend_user_roles', 'backend_users'];
 
-    protected const PARENTS = ['renatio.dynamicpdf.manage_templates', 'renatio.dynamicpdf.manage_layouts'];
+    protected const PARENTS = ['quendistudio.dynamicpdf.manage_templates', 'quendistudio.dynamicpdf.manage_layouts'];
 
     protected const CHILDREN = ['create', 'update', 'delete', 'preview'];
 
@@ -29,7 +29,7 @@ return new class extends Migration
                 $granted = $this->grant($permissions);
 
                 if ($granted !== $permissions) {
-                    DB::table($table)->where('id', $id)->update(['permissions' => json_encode($granted)]);
+                    Db::table($table)->where('id', $id)->update(['permissions' => json_encode($granted)]);
                 }
             },
         ));
@@ -47,8 +47,8 @@ return new class extends Migration
      */
     protected function rows(string $table): Collection
     {
-        return DB::table($table)
-            ->where('permissions', 'like', '%renatio.dynamicpdf.manage_%')
+        return Db::table($table)
+            ->where('permissions', 'like', '%quendistudio.dynamicpdf.manage_%')
             ->pluck('permissions', 'id')
             ->map(fn (mixed $permissions) => json_decode((string) $permissions, true))
             ->filter(fn (mixed $permissions) => is_array($permissions));
@@ -90,4 +90,4 @@ return new class extends Migration
 
         return $permissions;
     }
-};
+}

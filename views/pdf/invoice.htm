@@ -1,6 +1,6 @@
 title = "Invoice"
 description = "Example invoice with custom font and image embed"
-layout = "renatio.dynamicpdf::pdf.layouts.default"
+layout = "quendistudio.dynamicpdf::pdf.layouts.default"
 ==
 <div class="text-sm text-gray-700 leading-none">
     {% if pdf_qr_available() %}
@@ -104,5 +104,5 @@ layout = "renatio.dynamicpdf::pdf.layouts.default"
         If you have a problem with your order (e.g. don’t recognise the charge, suspect a fraudulent transaction), please write to billing@example.com.
     </p>
 
-    <p class="text-center mt-8"><img class="w-16" style="display: inline" src="{{ 'plugins/renatio/dynamicpdf/assets/img/october.png'|pdfasset }}"></p>
+    <p class="text-center mt-8"><img class="w-16" style="display: inline" src="{{ 'plugins/quendistudio/dynamicpdf/assets/img/october.png'|pdfasset }}"></p>
 </div>

@@ -6,11 +6,11 @@ use Illuminate\Support\Facades\Log;
 use October\Rain\Database\Model;
 use October\Rain\Exception\ForbiddenException;
 use October\Rain\Support\Facades\Flash;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\RevisionHistory;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
-use Renatio\DynamicPDF\Controllers\Templates;
-use Renatio\DynamicPDF\Models\Revision;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\RevisionHistory;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Controllers\Templates;
+use Quendistudio\DynamicPDF\Models\Revision;
 use System\Models\File;
 
 describe('Revisions', function () {
@@ -20,7 +20,7 @@ describe('Revisions', function () {
         $user = actingAsPdfManager();
         $template = $this->createTemplate(['title' => 'Invoice', 'content_html' => '<p>Old</p>']);
         $layout = $this->createLayout(['name' => 'Plain', 'content_css' => 'p { color: red; }']);
-        DB::table('renatio_dynamicpdf_pdf_templates')->where('id', $template->id)->update(['updated_at' => '2026-01-02 03:04:05']);
+        DB::table('quendistudio_dynamicpdf_pdf_templates')->where('id', $template->id)->update(['updated_at' => '2026-01-02 03:04:05']);
 
         Model::reguard();
         $this->saveTemplateForm($template->id, ['title' => 'Invoice', 'code' => $template->code, 'content_html' => '<p>New</p>'])->assertOk();
@@ -29,7 +29,7 @@ describe('Revisions', function () {
 
         $revisions = Revision::query()->orderBy('id')->get();
 
-        expect(DB::table('renatio_dynamicpdf_revisions')->orderBy('id')->get(['revisionable_id', 'user_id', 'user_name'])->map(fn (object $row) => (array) $row)->all())
+        expect(DB::table('quendistudio_dynamicpdf_revisions')->orderBy('id')->get(['revisionable_id', 'user_id', 'user_name'])->map(fn (object $row) => (array) $row)->all())
             ->toBe([
                 ['revisionable_id' => $template->id, 'user_id' => null, 'user_name' => null],
                 ['revisionable_id' => $template->id, 'user_id' => $user->id, 'user_name' => 'Permission Tests'],
@@ -57,12 +57,12 @@ describe('Revisions', function () {
 
     it('records nothing for a save without changes or a view sync', function () {
         actingAsPdfManager();
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice']);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice']);
         $template = $this->createTemplate(['title' => 'Invoice', 'content_html' => "<p>Same</p>\n<p>Lines</p>"]);
-        $viewTemplate = $this->createTemplate(['code' => 'renatio.dynamicpdf::pdf.invoice', 'is_custom' => false]);
+        $viewTemplate = $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.invoice', 'is_custom' => false]);
 
         $this->saveTemplateForm($template->id, ['title' => 'Invoice', 'code' => $template->code, 'content_html' => "<p>Same</p>\r\n<p>Lines</p>"])->assertOk();
-        DB::table('renatio_dynamicpdf_pdf_templates')->where('id', $viewTemplate->id)->update(['content_html' => '<p>stale</p>']);
+        DB::table('quendistudio_dynamicpdf_pdf_templates')->where('id', $viewTemplate->id)->update(['content_html' => '<p>stale</p>']);
         (new SyncTemplates)->handle();
 
         expect(Revision::query()->count())->toBe(0);
@@ -70,8 +70,8 @@ describe('Revisions', function () {
 
     it('records a reset to the view as a version of the resetting administrator', function () {
         $user = actingAsPdfManager();
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice']);
-        $template = $this->createTemplate(['code' => 'renatio.dynamicpdf::pdf.invoice', 'content_html' => '<p>edited</p>', 'is_custom' => true]);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice']);
+        $template = $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.invoice', 'content_html' => '<p>edited</p>', 'is_custom' => true]);
 
         (new Templates)->update_onResetDefault($template->id);
 
@@ -86,11 +86,11 @@ describe('Revisions', function () {
 
     it('reloads the form when a save detaches the record from its view, so the notice and Reset to Default update', function () {
         actingAsPdfManager();
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice']);
-        $template = $this->createTemplate(['code' => 'renatio.dynamicpdf::pdf.invoice', 'is_custom' => false]);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice']);
+        $template = $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.invoice', 'is_custom' => false]);
 
         Model::reguard();
-        $response = $this->post(Backend::url('renatio/dynamicpdf/templates/update/' . $template->id), [
+        $response = $this->post(Backend::url('quendistudio/dynamicpdf/templates/update/' . $template->id), [
             'Template' => ['title' => 'Edited', 'content_html' => '<p>Edited</p>'],
             'redirect' => '0',
         ], ['X-AJAX-HANDLER' => 'onSave', 'X-Requested-With' => 'XMLHttpRequest'])->assertOk();
@@ -103,7 +103,7 @@ describe('Revisions', function () {
         $template = $this->createTemplate(['content_html' => '<p>Old</p>']);
 
         Model::reguard();
-        $response = $this->post(Backend::url('renatio/dynamicpdf/templates/update/' . $template->id), [
+        $response = $this->post(Backend::url('quendistudio/dynamicpdf/templates/update/' . $template->id), [
             'Template' => ['title' => 'Test Template', 'code' => $template->code, 'content_html' => '<p>New</p>'],
             'redirect' => '0',
         ], ['X-AJAX-HANDLER' => 'onSave', 'X-Requested-With' => 'XMLHttpRequest'])->assertOk();
@@ -129,7 +129,7 @@ describe('Revisions', function () {
         $layout->background_img()->remove($upload('second.png'));
 
         $images = Revision::query()->orderBy('id')->get()->map(fn ($revision) => array_key_exists('background_img', $revision->data) ? $revision->data['background_img'] : 'missing')->all();
-        $html = (string) $this->get(Backend::url('renatio/dynamicpdf/layouts/update/' . $layout->id))->assertOk()->getContent();
+        $html = (string) $this->get(Backend::url('quendistudio/dynamicpdf/layouts/update/' . $layout->id))->assertOk()->getContent();
 
         expect($images)->toBe([null, 'first.png', 'second.png', null])
             ->and($html)->toContain('<span class="revision-old">second.png</span>');
@@ -146,11 +146,11 @@ describe('Revisions', function () {
         $image->fromData(base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), 'first.png');
         $layout->background_img()->add($image);
         Revision::query()->delete();
-        DB::table('renatio_dynamicpdf_pdf_layouts')->where('id', $layout->id)->update(['updated_at' => '2026-01-02 03:04:05']);
+        DB::table('quendistudio_dynamicpdf_pdf_layouts')->where('id', $layout->id)->update(['updated_at' => '2026-01-02 03:04:05']);
         $layout->background_img()->remove($image, 'form-session');
 
         Model::reguard();
-        $this->post(Backend::url('renatio/dynamicpdf/layouts/update/' . $layout->id), [
+        $this->post(Backend::url('quendistudio/dynamicpdf/layouts/update/' . $layout->id), [
             'Layout' => ['name' => 'Renamed', 'code' => $layout->code, 'content_html' => (string) $layout->content_html],
             '_session_key' => 'form-session',
         ], ['X-AJAX-HANDLER' => 'onSave', 'X-Requested-With' => 'XMLHttpRequest'])->assertOk();
@@ -181,10 +181,10 @@ describe('Revisions', function () {
         $image->fromData(base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), 'logo.png');
         $layout->background_img()->add($image);
 
-        $html = (string) $this->get(Backend::url('renatio/dynamicpdf/layouts/update/' . $layout->id))->assertOk()->getContent();
+        $html = (string) $this->get(Backend::url('quendistudio/dynamicpdf/layouts/update/' . $layout->id))->assertOk()->getContent();
 
         Model::reguard();
-        $this->post(Backend::url('renatio/dynamicpdf/layouts/update/' . $layout->id), ['revision' => Revision::query()->orderBy('id')->value('id')], [
+        $this->post(Backend::url('quendistudio/dynamicpdf/layouts/update/' . $layout->id), ['revision' => Revision::query()->orderBy('id')->value('id')], [
             'X-AJAX-HANDLER' => 'onRestoreRevision',
             'X-Requested-With' => 'XMLHttpRequest',
         ])->assertOk();
@@ -224,7 +224,7 @@ describe('Revisions', function () {
         $template = $this->createTemplate(['layout_id' => $layout->id, 'content_html' => '<p>New</p>']);
         $template->recordRevision(['title' => 'Old <title>', 'layout_id' => null, 'content_html' => '<p>Old</p>'] + $template->revisionSnapshot());
 
-        $html = (string) $this->get(Backend::url('renatio/dynamicpdf/templates/update/' . $template->id))->assertOk()->getContent();
+        $html = (string) $this->get(Backend::url('quendistudio/dynamicpdf/templates/update/' . $template->id))->assertOk()->getContent();
         $rows = explode('<tr>', substr($html, (int) strpos($html, 'dynamicpdf-revisions')));
 
         expect($rows)->toHaveCount(4)
@@ -241,17 +241,17 @@ describe('Revisions', function () {
 
     it('restores a version as a new one by the restoring administrator and marks the record customised', function () {
         $user = actingAsPdfManager();
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice']);
-        $template = $this->createTemplate(['code' => 'renatio.dynamicpdf::pdf.invoice', 'is_custom' => false]);
-        $template->recordRevision(['title' => 'Old title', 'content_html' => '<p>Old</p>', 'size' => 'a5'] + $this->findTemplate('renatio.dynamicpdf::pdf.invoice')->revisionSnapshot());
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice']);
+        $template = $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.invoice', 'is_custom' => false]);
+        $template->recordRevision(['title' => 'Old title', 'content_html' => '<p>Old</p>', 'size' => 'a5'] + $this->findTemplate('quendistudio.dynamicpdf::pdf.invoice')->revisionSnapshot());
 
         Model::reguard();
-        $this->post(Backend::url('renatio/dynamicpdf/templates/update/' . $template->id), ['revision' => Revision::query()->orderBy('id')->first()?->id], [
+        $this->post(Backend::url('quendistudio/dynamicpdf/templates/update/' . $template->id), ['revision' => Revision::query()->orderBy('id')->first()?->id], [
             'X-AJAX-HANDLER' => 'onRestoreRevision',
             'X-Requested-With' => 'XMLHttpRequest',
         ])->assertOk();
 
-        $restored = $this->findTemplate('renatio.dynamicpdf::pdf.invoice');
+        $restored = $this->findTemplate('quendistudio.dynamicpdf::pdf.invoice');
         $latest = Revision::query()->orderByDesc('id')->first();
 
         expect($restored->is_custom)->toBeTrue()
@@ -260,23 +260,23 @@ describe('Revisions', function () {
             ->and($restored->size)->toBe('a5')
             ->and(Revision::query()->count())->toBe(3)
             ->and($latest?->data['content_html'])->toBe('<p>Old</p>')
-            ->and(DB::table('renatio_dynamicpdf_revisions')->orderByDesc('id')->value('user_id'))->toBe($user->id);
+            ->and(DB::table('quendistudio_dynamicpdf_revisions')->orderByDesc('id')->value('user_id'))->toBe($user->id);
     });
 
     it('leaves the record alone when the version equals its content', function () {
         actingAsPdfManager();
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice']);
-        $this->createTemplate(['code' => 'renatio.dynamicpdf::pdf.invoice', 'is_custom' => false]);
-        $template = $this->findTemplate('renatio.dynamicpdf::pdf.invoice');
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice']);
+        $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.invoice', 'is_custom' => false]);
+        $template = $this->findTemplate('quendistudio.dynamicpdf::pdf.invoice');
         $template->recordRevision(['title' => 'Old title'] + $template->revisionSnapshot());
 
         Model::reguard();
-        $this->post(Backend::url('renatio/dynamicpdf/templates/update/' . $template->id), ['revision' => Revision::query()->orderByDesc('id')->first()?->id], [
+        $this->post(Backend::url('quendistudio/dynamicpdf/templates/update/' . $template->id), ['revision' => Revision::query()->orderByDesc('id')->first()?->id], [
             'X-AJAX-HANDLER' => 'onRestoreRevision',
             'X-Requested-With' => 'XMLHttpRequest',
         ])->assertOk();
 
-        expect($this->findTemplate('renatio.dynamicpdf::pdf.invoice')->is_custom)->toBeFalse()
+        expect($this->findTemplate('quendistudio.dynamicpdf::pdf.invoice')->is_custom)->toBeFalse()
             ->and(Revision::query()->count())->toBe(2);
     });
 

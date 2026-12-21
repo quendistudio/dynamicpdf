@@ -1,6 +1,6 @@
 <?php
 
-use Renatio\DynamicPDF\Classes\TextDiff;
+use Quendistudio\DynamicPDF\Classes\TextDiff;
 
 /**
  * @param  list<list<array{type: string, old: ?int, new: ?int, text: string}>>  $hunks

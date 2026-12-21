@@ -1,11 +1,11 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 use Throwable;
 
 class SyncTemplates
@@ -135,7 +135,7 @@ class SyncTemplates
         } catch (Throwable $e) {
             $this->report['failed'][] = $code;
 
-            FailureLog::instance()->logOnce($model, $code, "Renatio.DynamicPDF could not sync {$code}: {$e->getMessage()}", $e);
+            FailureLog::instance()->logOnce($model, $code, "Quendistudio.DynamicPDF could not sync {$code}: {$e->getMessage()}", $e);
         }
     }
 }

@@ -2,17 +2,17 @@
 
 use Backend\Classes\FormField;
 use October\Rain\Support\Facades\Site;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Controllers\Layouts;
-use Renatio\DynamicPDF\Controllers\Templates;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Controllers\Layouts;
+use Quendistudio\DynamicPDF\Controllers\Templates;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 
 describe('View status notice', function () {
     beforeEach(function () {
         actingAsPdfManager();
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice']);
-        PDFManager::instance()->registerLayouts(['renatio.dynamicpdf::pdf.layouts.default']);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice']);
+        PDFManager::instance()->registerLayouts(['quendistudio.dynamicpdf::pdf.layouts.default']);
     });
 
     it('informs while a record follows its view and warns once it is customised', function (string $definition, string $view) {
@@ -32,14 +32,14 @@ describe('View status notice', function () {
             ->hidden->toBeFalse()
             ->mode->toBe('warning');
     })->with([
-        'template' => ['templates', 'renatio.dynamicpdf::pdf.invoice'],
-        'layout' => ['layouts', 'renatio.dynamicpdf::pdf.layouts.default'],
+        'template' => ['templates', 'quendistudio.dynamicpdf::pdf.invoice'],
+        'layout' => ['layouts', 'quendistudio.dynamicpdf::pdf.layouts.default'],
     ]);
 
     it('does not warn a translator that translated fields detach the record', function () {
         $site = $this->enableTranslation('de');
-        $template = $this->createTemplate(['code' => 'renatio.dynamicpdf::pdf.invoice', 'is_custom' => false]);
-        $layout = $this->createLayout(['code' => 'renatio.dynamicpdf::pdf.layouts.default', 'is_custom' => false]);
+        $template = $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.invoice', 'is_custom' => false]);
+        $layout = $this->createLayout(['code' => 'quendistudio.dynamicpdf::pdf.layouts.default', 'is_custom' => false]);
 
         $render = fn (Templates|Layouts $controller, int $id): string => Site::withContext($site->id, fn () => $controller->run('update', [$id])->getContent());
 

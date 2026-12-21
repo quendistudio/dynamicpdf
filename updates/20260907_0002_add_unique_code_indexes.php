@@ -1,13 +1,11 @@
-<?php
+<?php namespace Quendistudio\DynamicPDF\Updates;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Schema;
-use October\Rain\Database\Schema\Blueprint;
-use October\Rain\Database\Updates\Migration;
-use Renatio\DynamicPDF\Models\Layout;
+use Db;
+use Log;
+use Schema;
+use Winter\Storm\Database\Updates\Migration;
 
-return new class extends Migration
+class AddUniqueCodeIndexes extends Migration
 {
     protected const TEMPLATES = 'renatio_dynamicpdf_pdf_templates';
 
@@ -18,7 +16,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        DB::transaction(function () {
+        Db::transaction(function () {
             $this->deduplicateTemplates();
             $this->deduplicateLayouts();
         });
@@ -26,7 +24,7 @@ return new class extends Migration
         foreach ([self::TEMPLATES, self::LAYOUTS] as $name) {
             $indexes = $this->codeIndexes($name);
 
-            Schema::table($name, function (Blueprint $table) use ($indexes) {
+            Schema::table($name, function ($table) use ($indexes) {
                 if (! isset($indexes['unique'])) {
                     $table->unique('code');
                 }
@@ -43,7 +41,7 @@ return new class extends Migration
         foreach ([self::TEMPLATES, self::LAYOUTS] as $name) {
             $indexes = $this->codeIndexes($name);
 
-            Schema::table($name, function (Blueprint $table) use ($indexes) {
+            Schema::table($name, function ($table) use ($indexes) {
                 if (isset($indexes['unique'])) {
                     $table->dropUnique($indexes['unique']);
                 }
@@ -62,10 +60,25 @@ return new class extends Migration
      */
     protected function codeIndexes(string $table): array
     {
-        return collect(Schema::getIndexes($table))
-            ->where('columns', ['code'])
-            ->mapWithKeys(fn (array $index) => [$index['unique'] ? 'unique' : 'plain' => $index['name']])
-            ->all();
+        $prefixed = Schema::getConnection()->getTablePrefix() . $table;
+        $grouped = [];
+
+        foreach (Schema::getConnection()->select('SHOW INDEX FROM `' . str_replace('`', '``', $prefixed) . '`') as $row) {
+            $grouped[$row->Key_name]['unique'] = ! (int) $row->Non_unique;
+            $grouped[$row->Key_name]['columns'][(int) $row->Seq_in_index] = $row->Column_name;
+        }
+
+        $found = [];
+
+        foreach ($grouped as $name => $index) {
+            ksort($index['columns']);
+
+            if (array_values($index['columns']) === ['code']) {
+                $found[$index['unique'] ? 'unique' : 'plain'] = $name;
+            }
+        }
+
+        return $found;
     }
 
     /**
@@ -76,24 +89,24 @@ return new class extends Migration
         foreach ($this->duplicateCodes(self::TEMPLATES) as $code) {
             [$keep, $losers] = $this->splitDuplicates(self::TEMPLATES, $code, 'is_custom');
 
-            DB::table(self::TEMPLATES)->whereIn('id', $losers)->delete();
+            Db::table(self::TEMPLATES)->whereIn('id', $losers)->delete();
 
             $this->logRemoval('template', $code, $keep, $losers);
         }
     }
 
     /**
-     * The locked row wins, then the oldest; templates using a removed copy follow the kept one
-     * and the copies are deleted through the model so their attachments go with them.
+     * The locked row wins, then the oldest; templates using a removed copy follow the kept one.
+     * Query builder, not Layout: this script runs before 9.0.2, while the model already uses the new table name.
      */
     protected function deduplicateLayouts(): void
     {
         foreach ($this->duplicateCodes(self::LAYOUTS) as $code) {
             [$keep, $losers] = $this->splitDuplicates(self::LAYOUTS, $code, 'is_locked');
 
-            DB::table(self::TEMPLATES)->whereIn('layout_id', $losers)->update(['layout_id' => $keep]);
+            Db::table(self::TEMPLATES)->whereIn('layout_id', $losers)->update(['layout_id' => $keep]);
 
-            Layout::whereIn('id', $losers)->get()->each->delete();
+            Db::table(self::LAYOUTS)->whereIn('id', $losers)->delete();
 
             $this->logRemoval('layout', $code, $keep, $losers);
         }
@@ -104,8 +117,8 @@ return new class extends Migration
      */
     protected function splitDuplicates(string $table, string $code, string $priorityColumn): array
     {
-        $keep = (int) DB::table($table)->where('code', $code)->orderByDesc($priorityColumn)->orderBy('id')->value('id');
-        $losers = DB::table($table)->where('code', $code)->where('id', '<>', $keep)->pluck('id')->all();
+        $keep = (int) Db::table($table)->where('code', $code)->orderByDesc($priorityColumn)->orderBy('id')->value('id');
+        $losers = Db::table($table)->where('code', $code)->where('id', '<>', $keep)->pluck('id')->all();
 
         return [$keep, array_map(intval(...), $losers)];
     }
@@ -116,7 +129,7 @@ return new class extends Migration
     protected function logRemoval(string $type, string $code, int $keep, array $losers): void
     {
         Log::warning(sprintf(
-            'Renatio.DynamicPDF removed duplicate %s rows for code "%s". Kept id %d, deleted ids %s.',
+            'Quendistudio.DynamicPDF removed duplicate %s rows for code "%s". Kept id %d, deleted ids %s.',
             $type,
             $code,
             $keep,
@@ -129,6 +142,6 @@ return new class extends Migration
      */
     protected function duplicateCodes(string $table): array
     {
-        return DB::table($table)->groupBy('code')->havingRaw('COUNT(*) > 1')->pluck('code')->all();
+        return Db::table($table)->groupBy('code')->havingRaw('COUNT(*) > 1')->pluck('code')->all();
     }
-};
+}

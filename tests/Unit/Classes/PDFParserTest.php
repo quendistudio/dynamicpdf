@@ -1,6 +1,6 @@
 <?php
 
-use Renatio\DynamicPDF\Classes\PDFParser;
+use Quendistudio\DynamicPDF\Classes\PDFParser;
 
 describe('PDFParser', function () {
     it('parses content with only HTML', function () {
@@ -39,7 +39,7 @@ describe('PDFParser', function () {
         $content = "name = \"Test\"\n==\nbody { color: red; }\n==\n<p>Hello</p>";
 
         expect(PDFParser::parse($content))->toBe((new PDFParser)->parseContent($content))
-            ->and(PDFParser::sections('renatio.dynamicpdf::pdf.layouts.default'))
-            ->toBe((new PDFParser)->parseView('renatio.dynamicpdf::pdf.layouts.default'));
+            ->and(PDFParser::sections('quendistudio.dynamicpdf::pdf.layouts.default'))
+            ->toBe((new PDFParser)->parseView('quendistudio.dynamicpdf::pdf.layouts.default'));
     });
 });

@@ -1,6 +1,6 @@
 <?php
 
-use Renatio\DynamicPDF\Classes\TwigData;
+use Quendistudio\DynamicPDF\Classes\TwigData;
 use System\Models\File;
 
 enum TwigDataStatus: string

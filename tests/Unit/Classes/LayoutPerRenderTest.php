@@ -1,7 +1,7 @@
 <?php
 
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Models\Template;
 
 describe('Layout per render', function () {
     it('renders a template with another layout without touching the stored record', function () {
@@ -20,12 +20,12 @@ describe('Layout per render', function () {
     });
 
     it('overrides the layout declared by the view of a non-customised template', function () {
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice']);
-        $this->createLayout(['code' => 'renatio.dynamicpdf::pdf.layouts.default', 'content_html' => '<html><body class="default">{{ content_html|raw }}</body></html>']);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice']);
+        $this->createLayout(['code' => 'quendistudio.dynamicpdf::pdf.layouts.default', 'content_html' => '<html><body class="default">{{ content_html|raw }}</body></html>']);
         $this->createLayout(['code' => 'acme::pdf.layouts.other', 'content_html' => '<html><body class="other">{{ content_html|raw }}</body></html>']);
-        $this->createTemplate(['code' => 'renatio.dynamicpdf::pdf.invoice', 'is_custom' => false]);
+        $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.invoice', 'is_custom' => false]);
 
-        $wrapper = app('dynamicpdf')->loadTemplate('renatio.dynamicpdf::pdf.invoice', layout: 'acme::pdf.layouts.other');
+        $wrapper = app('dynamicpdf')->loadTemplate('quendistudio.dynamicpdf::pdf.invoice', layout: 'acme::pdf.layouts.other');
 
         expect($wrapper->getDomPDF()->outputHtml())->toContain('class="other"');
     });

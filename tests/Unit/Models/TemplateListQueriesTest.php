@@ -2,8 +2,8 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Models\Template;
 
 describe('Template list queries', function () {
     beforeEach(function () {
@@ -21,7 +21,7 @@ describe('Template list queries', function () {
 
         DB::enableQueryLog();
         $templates = Template::query()->get();
-        $layoutQueries = collect(DB::getQueryLog())->filter(fn (array $q): bool => str_contains($q['query'], 'renatio_dynamicpdf_pdf_layouts'))->count();
+        $layoutQueries = collect(DB::getQueryLog())->filter(fn (array $q): bool => str_contains($q['query'], 'quendistudio_dynamicpdf_pdf_layouts'))->count();
         DB::disableQueryLog();
 
         expect($templates)->toHaveCount(3)
@@ -31,8 +31,8 @@ describe('Template list queries', function () {
     });
 
     it('does not remember a layout that only exists as a registered view', function () {
-        PDFManager::instance()->registerLayouts(['renatio.dynamicpdf::pdf.layouts.default']);
-        File::put($this->views . '/pdf/a.htm', "title = \"a\"\nlayout = \"renatio.dynamicpdf::pdf.layouts.default\"\n==\n<p>a</p>");
+        PDFManager::instance()->registerLayouts(['quendistudio.dynamicpdf::pdf.layouts.default']);
+        File::put($this->views . '/pdf/a.htm', "title = \"a\"\nlayout = \"quendistudio.dynamicpdf::pdf.layouts.default\"\n==\n<p>a</p>");
         $this->createTemplate(['code' => 'acmetest::pdf.a', 'is_custom' => false]);
 
         $template = Template::byCode('acmetest::pdf.a');
@@ -50,7 +50,7 @@ describe('Template list queries', function () {
 
         DB::enableQueryLog();
         Template::query()->get();
-        $layoutQueries = collect(DB::getQueryLog())->filter(fn (array $q): bool => str_contains($q['query'], 'renatio_dynamicpdf_pdf_layouts'))->count();
+        $layoutQueries = collect(DB::getQueryLog())->filter(fn (array $q): bool => str_contains($q['query'], 'quendistudio_dynamicpdf_pdf_layouts'))->count();
         DB::disableQueryLog();
 
         expect($layoutQueries)->toBe(1);

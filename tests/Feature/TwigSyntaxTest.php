@@ -4,10 +4,10 @@ use Cms\Classes\Theme;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
-use Renatio\DynamicPDF\Controllers\Layouts;
-use Renatio\DynamicPDF\Controllers\Templates;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Controllers\Layouts;
+use Quendistudio\DynamicPDF\Controllers\Templates;
+use Quendistudio\DynamicPDF\Models\Template;
 use Twig\Environment;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -44,14 +44,14 @@ describe('Twig syntax', function () {
             ->assertStatus(422)
             ->assertSee('line 1', false);
 
-        expect(DB::table('renatio_dynamicpdf_pdf_templates')->where('id', $template->id)->value('content_html'))->toBe('<p>Test content</p>');
+        expect(DB::table('quendistudio_dynamicpdf_pdf_templates')->where('id', $template->id)->value('content_html'))->toBe('<p>Test content</p>');
     });
 
     it('shows a readable error naming the layout instead of throwing in the HTML preview', function () {
         actingAsPdfManager();
         $layout = $this->createLayout(['code' => 'acme.broken.layout']);
         $template = $this->createTemplate(['layout_id' => $layout->id]);
-        DB::table('renatio_dynamicpdf_pdf_layouts')->where('id', $layout->id)->update(['content_html' => "<html>\n{{ content_html </html>"]);
+        DB::table('quendistudio_dynamicpdf_pdf_layouts')->where('id', $layout->id)->update(['content_html' => "<html>\n{{ content_html </html>"]);
 
         $content = (new Templates)->html($template->id)->getContent();
 
@@ -63,7 +63,7 @@ describe('Twig syntax', function () {
     it('shows a readable error instead of an exception in the PDF preview', function () {
         actingAsPdfManager();
         $layout = $this->createLayout(['code' => 'acme.broken.layout']);
-        DB::table('renatio_dynamicpdf_pdf_layouts')->where('id', $layout->id)->update(['content_html' => '{{ content_html </html>']);
+        DB::table('quendistudio_dynamicpdf_pdf_layouts')->where('id', $layout->id)->update(['content_html' => '{{ content_html </html>']);
         $controller = new Layouts;
 
         expect($controller->previewpdf($layout->id))->toBeNull()

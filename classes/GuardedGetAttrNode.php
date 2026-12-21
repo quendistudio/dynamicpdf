@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Closure;
 use DateTimeInterface;
@@ -49,14 +49,22 @@ class GuardedGetAttrNode extends GetAttrNode
     {
         if ($object instanceof Model) {
             if (static::callsModelMethod($object, (string) $item, $type)) {
-                throw new SecurityError("Calling the \"{$item}\" method of a model is not allowed in PDF templates.", $lineno, $source);
+                if (! $isDefinedTest && ($denied = static::denied($object, (string) $item, $arguments, $type)) !== null) {
+                    throw new SecurityError("{$denied} is not allowed in PDF templates.", $lineno, $source);
+                }
+
+                return parent::customGetAttribute($env, $source, $object, $item, $arguments, $type, $isDefinedTest, $ignoreStrictCheck, $sandboxed, $lineno);
             }
 
             if ($isDefinedTest) {
-                return static::isVisible($object, (string) $item) && ($object->relationLoaded((string) $item) || static::isModelAttribute($object, (string) $item));
+                return static::isVisible($object, (string) $item) && ($object->relationLoaded((string) $item) || static::isModelAttribute($object, (string) $item) || (method_exists($object, 'hasRelation') && $object->hasRelation((string) $item)));
             }
 
-            return static::modelValue($object, (string) $item);
+            if (! static::isVisible($object, (string) $item)) {
+                return null;
+            }
+
+            return $object->getAttribute((string) $item);
         }
 
         if (is_array($object) && (is_string($item) || is_int($item)) && ! $isDefinedTest && ! $ignoreStrictCheck && ! array_key_exists($item, $object)) {

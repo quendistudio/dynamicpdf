@@ -1,40 +1,40 @@
 columns:
 
     title:
-        label: renatio.dynamicpdf::lang.templates.title
+        label: quendistudio.dynamicpdf::lang.templates.title
         searchable: true
 
     code:
-        label: renatio.dynamicpdf::lang.templates.code
+        label: quendistudio.dynamicpdf::lang.templates.code
         searchable: true
         type: partial
         path: column_code
 
     description:
-        label: renatio.dynamicpdf::lang.templates.description
+        label: quendistudio.dynamicpdf::lang.templates.description
         searchable: true
         invisible: true
 
     layout:
-        label: renatio.dynamicpdf::lang.templates.layout
+        label: quendistudio.dynamicpdf::lang.templates.layout
         relation: layout
         select: name
 
     is_custom:
-        label: renatio.dynamicpdf::lang.templates.is_custom
+        label: quendistudio.dynamicpdf::lang.templates.is_custom
         type: switch
 
     created_at:
-        label: renatio.dynamicpdf::lang.templates.created_at
+        label: quendistudio.dynamicpdf::lang.templates.created_at
         type: datetime
         invisible: true
 
     updated_at:
-        label: renatio.dynamicpdf::lang.templates.updated_at
+        label: quendistudio.dynamicpdf::lang.templates.updated_at
         type: datetime
 
     preview:
-        label: renatio.dynamicpdf::lang.templates.actions
+        label: quendistudio.dynamicpdf::lang.templates.actions
         type: partial
         path: column_actions
         sortable: false

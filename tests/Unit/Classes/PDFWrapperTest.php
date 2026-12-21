@@ -2,10 +2,10 @@
 
 use Dompdf\Exception as DompdfException;
 use Illuminate\Support\Facades\File;
-use Renatio\DynamicPDF\Classes\PDF;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
-use Renatio\DynamicPDF\Tests\TestCase;
+use Quendistudio\DynamicPDF\Classes\PDF;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Tests\TestCase;
 
 describe('PDFWrapper', function () {
     it('forwards option setters to dompdf', function () {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Composer\InstalledVersions;
 use Endroid\QrCode\Color\Color;
@@ -103,7 +103,7 @@ class Codes
         }
 
         if (! mb_check_encoding($text, 'ASCII')) {
-            throw $this->invalidBarcode($text, $type, trans('renatio.dynamicpdf::lang.codes.reason.character'));
+            throw $this->invalidBarcode($text, $type, trans('quendistudio.dynamicpdf::lang.codes.reason.character'));
         }
 
         $png = extension_loaded('gd');
@@ -119,7 +119,7 @@ class Codes
         } catch (Throwable $e) {
             $reason = self::REASONS[class_basename($e)] ?? null;
 
-            throw $this->invalidBarcode($text, $type, $reason ? trans("renatio.dynamicpdf::lang.codes.reason.{$reason}") : $e->getMessage());
+            throw $this->invalidBarcode($text, $type, $reason ? trans("quendistudio.dynamicpdf::lang.codes.reason.{$reason}") : $e->getMessage());
         }
 
         return 'data:image/' . ($png ? 'png' : 'svg+xml') . ';base64,' . base64_encode($image);
@@ -221,6 +221,6 @@ class Codes
      */
     protected function error(string $key, array $replace): RuntimeError
     {
-        return new RuntimeError(trans("renatio.dynamicpdf::lang.codes.{$key}", $replace));
+        return new RuntimeError(trans("quendistudio.dynamicpdf::lang.codes.{$key}", $replace));
     }
 }

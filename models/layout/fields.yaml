@@ -5,17 +5,17 @@ fields:
         path: field_view_status
 
     name:
-        label: renatio.dynamicpdf::lang.templates.name
+        label: quendistudio.dynamicpdf::lang.templates.name
         span: left
 
     code@create:
-        label: renatio.dynamicpdf::lang.templates.code
-        comment: renatio.dynamicpdf::lang.layouts.code_comment
+        label: quendistudio.dynamicpdf::lang.templates.code
+        comment: quendistudio.dynamicpdf::lang.layouts.code_comment
         preset: name
         span: right
 
     code@update:
-        label: renatio.dynamicpdf::lang.templates.code
+        label: quendistudio.dynamicpdf::lang.templates.code
         disabled: true
         span: right
 
@@ -26,7 +26,7 @@ secondaryTabs:
         content_html:
             type: codeeditor
             size: giant
-            tab: renatio.dynamicpdf::lang.templates.content_html
+            tab: quendistudio.dynamicpdf::lang.templates.content_html
             language: twig
             stretch: true
             attributes:
@@ -48,13 +48,13 @@ secondaryTabs:
                 </html>
 
         _variables:
-            tab: renatio.dynamicpdf::lang.templates.content_html
+            tab: quendistudio.dynamicpdf::lang.templates.content_html
             type: partial
             path: field_variables
             cssClass: dynamicpdf-editor-hint
 
         content_css:
-            tab: renatio.dynamicpdf::lang.templates.content_css
+            tab: quendistudio.dynamicpdf::lang.templates.content_css
             type: codeeditor
             size: giant
             language: less
@@ -64,38 +64,38 @@ secondaryTabs:
                 aria-label: CSS/LESS
 
         background_img:
-            tab: renatio.dynamicpdf::lang.tab.options
-            label: renatio.dynamicpdf::lang.templates.background_img
+            tab: quendistudio.dynamicpdf::lang.tab.options
+            label: quendistudio.dynamicpdf::lang.templates.background_img
             type: fileupload
             mode: image
-            comment: renatio.dynamicpdf::lang.templates.background_img_comment
+            comment: quendistudio.dynamicpdf::lang.templates.background_img_comment
             attachOnUpload: true
 
         _page_numbers_section:
-            tab: renatio.dynamicpdf::lang.tab.options
-            label: renatio.dynamicpdf::lang.page_numbers.section
+            tab: quendistudio.dynamicpdf::lang.tab.options
+            label: quendistudio.dynamicpdf::lang.page_numbers.section
             type: section
 
         page_numbers:
-            tab: renatio.dynamicpdf::lang.tab.options
-            label: renatio.dynamicpdf::lang.page_numbers.position
+            tab: quendistudio.dynamicpdf::lang.tab.options
+            label: quendistudio.dynamicpdf::lang.page_numbers.position
             type: dropdown
-            emptyOption: renatio.dynamicpdf::lang.page_numbers.off
+            emptyOption: quendistudio.dynamicpdf::lang.page_numbers.off
             options:
-                bottom-center: renatio.dynamicpdf::lang.page_numbers.positions.bottom-center
-                bottom-left: renatio.dynamicpdf::lang.page_numbers.positions.bottom-left
-                bottom-right: renatio.dynamicpdf::lang.page_numbers.positions.bottom-right
-                top-center: renatio.dynamicpdf::lang.page_numbers.positions.top-center
-                top-left: renatio.dynamicpdf::lang.page_numbers.positions.top-left
-                top-right: renatio.dynamicpdf::lang.page_numbers.positions.top-right
+                bottom-center: quendistudio.dynamicpdf::lang.page_numbers.positions.bottom-center
+                bottom-left: quendistudio.dynamicpdf::lang.page_numbers.positions.bottom-left
+                bottom-right: quendistudio.dynamicpdf::lang.page_numbers.positions.bottom-right
+                top-center: quendistudio.dynamicpdf::lang.page_numbers.positions.top-center
+                top-left: quendistudio.dynamicpdf::lang.page_numbers.positions.top-left
+                top-right: quendistudio.dynamicpdf::lang.page_numbers.positions.top-right
             span: row
             spanClass: col-md-6
 
         page_numbers_text:
-            tab: renatio.dynamicpdf::lang.tab.options
-            label: renatio.dynamicpdf::lang.page_numbers.text
-            placeholder: renatio.dynamicpdf::lang.page_numbers.default_text
-            comment: renatio.dynamicpdf::lang.page_numbers.text_comment
+            tab: quendistudio.dynamicpdf::lang.tab.options
+            label: quendistudio.dynamicpdf::lang.page_numbers.text
+            placeholder: quendistudio.dynamicpdf::lang.page_numbers.default_text
+            comment: quendistudio.dynamicpdf::lang.page_numbers.text_comment
             trigger:
                 action: show
                 field: page_numbers
@@ -104,8 +104,8 @@ secondaryTabs:
             spanClass: col-md-6
 
         page_numbers_size:
-            tab: renatio.dynamicpdf::lang.tab.options
-            label: renatio.dynamicpdf::lang.page_numbers.size
+            tab: quendistudio.dynamicpdf::lang.tab.options
+            label: quendistudio.dynamicpdf::lang.page_numbers.size
             type: number
             placeholder: 9
             min: 1
@@ -119,9 +119,9 @@ secondaryTabs:
             spanClass: col-md-6
 
         page_numbers_font:
-            tab: renatio.dynamicpdf::lang.tab.options
-            label: renatio.dynamicpdf::lang.page_numbers.font
-            comment: renatio.dynamicpdf::lang.page_numbers.font_comment
+            tab: quendistudio.dynamicpdf::lang.tab.options
+            label: quendistudio.dynamicpdf::lang.page_numbers.font
+            comment: quendistudio.dynamicpdf::lang.page_numbers.font_comment
             trigger:
                 action: show
                 field: page_numbers
@@ -130,9 +130,9 @@ secondaryTabs:
             spanClass: col-md-6
 
         page_numbers_margin:
-            tab: renatio.dynamicpdf::lang.tab.options
-            label: renatio.dynamicpdf::lang.page_numbers.margin
-            comment: renatio.dynamicpdf::lang.page_numbers.margin_comment
+            tab: quendistudio.dynamicpdf::lang.tab.options
+            label: quendistudio.dynamicpdf::lang.page_numbers.margin
+            comment: quendistudio.dynamicpdf::lang.page_numbers.margin_comment
             type: number
             placeholder: 20
             min: 0
@@ -146,8 +146,8 @@ secondaryTabs:
             spanClass: col-md-6
 
         page_numbers_color:
-            tab: renatio.dynamicpdf::lang.tab.options
-            label: renatio.dynamicpdf::lang.page_numbers.color
+            tab: quendistudio.dynamicpdf::lang.tab.options
+            label: quendistudio.dynamicpdf::lang.page_numbers.color
             type: colorpicker
             allowEmpty: true
             showAlpha: false
@@ -159,6 +159,6 @@ secondaryTabs:
             spanClass: col-md-6
 
         _revisions@update:
-            tab: renatio.dynamicpdf::lang.tab.history
+            tab: quendistudio.dynamicpdf::lang.tab.history
             type: partial
             path: field_revisions

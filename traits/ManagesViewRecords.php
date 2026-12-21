@@ -1,8 +1,9 @@
 <?php
 
-namespace Renatio\DynamicPDF\Traits;
+namespace Quendistudio\DynamicPDF\Traits;
 
 use Backend\Facades\Backend;
+use Backend\Facades\BackendAuth;
 use Backend\Facades\BackendMenu;
 use DateTimeInterface;
 use Dompdf\Exception as DompdfException;
@@ -11,18 +12,17 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use October\Rain\Exception\ApplicationException;
-use October\Rain\Exception\ForbiddenException;
 use October\Rain\Exception\ValidationException;
 use October\Rain\Support\Facades\Flash;
-use Renatio\DynamicPDF\Classes\PDF;
-use Renatio\DynamicPDF\Classes\PDFWrapper;
-use Renatio\DynamicPDF\Classes\PreviewFonts;
-use Renatio\DynamicPDF\Classes\RevisionHistory;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
-use Renatio\DynamicPDF\Classes\TextDiff;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Revision;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\PDF;
+use Quendistudio\DynamicPDF\Classes\PDFWrapper;
+use Quendistudio\DynamicPDF\Classes\PreviewFonts;
+use Quendistudio\DynamicPDF\Classes\RevisionHistory;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Classes\TextDiff;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Revision;
+use Quendistudio\DynamicPDF\Models\Template;
 use System\Classes\SettingsManager;
 use Twig\Error\Error as TwigError;
 
@@ -42,8 +42,8 @@ trait ManagesViewRecords
 
     protected function setSettingsContext(): void
     {
-        BackendMenu::setContext('October.System', 'system', 'settings');
-        SettingsManager::setContext('Renatio.DynamicPDF', 'templates');
+        BackendMenu::setContext('Winter.System', 'system', 'settings');
+        SettingsManager::setContext('Quendistudio.DynamicPDF', 'templates');
     }
 
     public function beforeDisplay(): void
@@ -140,7 +140,7 @@ trait ManagesViewRecords
 
     protected function listLabel(string $key): string
     {
-        return trans('renatio.dynamicpdf::lang.' . strtolower(class_basename(static::class)) . ".{$key}");
+        return trans('quendistudio.dynamicpdf::lang.' . strtolower(class_basename(static::class)) . ".{$key}");
     }
 
     protected function appendRecordNameToTitle(): void
@@ -156,7 +156,7 @@ trait ManagesViewRecords
     {
         $this->requireFormPermission('modelPreview');
 
-        $this->pageTitle = trans('renatio.dynamicpdf::lang.templates.preview_pdf');
+        $this->pageTitle = trans('quendistudio.dynamicpdf::lang.templates.preview_pdf');
 
         try {
             $model = $this->formFindModelObject((string) $id);
@@ -198,7 +198,7 @@ trait ManagesViewRecords
         } catch (TwigError $e) {
             $html = '<p>' . e($this->previewFailedMessage($e)) . '</p>';
         } catch (DompdfException $e) {
-            $html = '<p>' . e(trans('renatio.dynamicpdf::lang.templates.preview_failed', ['message' => $e->getMessage()])) . '</p>';
+            $html = '<p>' . e(trans('quendistudio.dynamicpdf::lang.templates.preview_failed', ['message' => $e->getMessage()])) . '</p>';
         }
 
         return response($html)->header('Content-Security-Policy', "sandbox; script-src 'none'; object-src 'none'");
@@ -212,11 +212,11 @@ trait ManagesViewRecords
     {
         $this->requireFormPermission('modelPreview');
 
-        $widget = $this->formGetWidget() ?? throw new ForbiddenException;
+        $widget = $this->formGetWidget() ?? throw new ApplicationException(trans('backend::lang.page.access_denied.label'));
         $model = $widget->model;
 
         if ((! $model instanceof Template && ! $model instanceof Layout) || ! in_array($this->action, ['create', 'update'], true)) {
-            throw new ForbiddenException;
+            throw new ApplicationException(trans('backend::lang.page.access_denied.label'));
         }
 
         $this->requireFormPermission($model->exists ? 'modelUpdate' : 'modelCreate');
@@ -244,11 +244,11 @@ trait ManagesViewRecords
         } catch (TwigError $e) {
             throw new ApplicationException($this->previewFailedMessage($e));
         } catch (DompdfException $e) {
-            throw new ApplicationException(trans('renatio.dynamicpdf::lang.templates.preview_failed', ['message' => $e->getMessage()]));
+            throw new ApplicationException(trans('quendistudio.dynamicpdf::lang.templates.preview_failed', ['message' => $e->getMessage()]));
         }
 
         return $this->makePartial('preview_popup', [
-            'title' => trans($pdf ? 'renatio.dynamicpdf::lang.templates.preview_pdf' : 'renatio.dynamicpdf::lang.templates.preview_html'),
+            'title' => trans($pdf ? 'quendistudio.dynamicpdf::lang.templates.preview_pdf' : 'quendistudio.dynamicpdf::lang.templates.preview_html'),
             'pdf' => $pdf ? $preview : null,
             'html' => $pdf ? null : $preview,
             'pageSize' => $this->previewPageSize($model),
@@ -261,7 +261,7 @@ trait ManagesViewRecords
 
         $copy = $this->formFindModelObject($recordId)->duplicate();
 
-        Flash::success(trans('renatio.dynamicpdf::lang.templates.duplicate_success'));
+        Flash::success(trans('quendistudio.dynamicpdf::lang.templates.duplicate_success'));
 
         return redirect()->to($this->actionUrl('update', (string) $copy->id));
     }
@@ -272,7 +272,7 @@ trait ManagesViewRecords
 
         $this->resetToView($this->formFindModelObject($recordId));
 
-        Flash::success(trans('renatio.dynamicpdf::lang.templates.reset_success'));
+        Flash::success(trans('quendistudio.dynamicpdf::lang.templates.reset_success'));
 
         return redirect()->refresh();
     }
@@ -285,11 +285,11 @@ trait ManagesViewRecords
         $revision = $model->revisions()->find((int) post('revision'));
 
         if (! $revision instanceof Revision) {
-            throw new ApplicationException(trans('renatio.dynamicpdf::lang.revisions.not_found'));
+            throw new ApplicationException(trans('quendistudio.dynamicpdf::lang.revisions.not_found'));
         }
 
         if ($model->restoreRevision($revision)) {
-            Flash::success(trans('renatio.dynamicpdf::lang.revisions.restore_success'));
+            Flash::success(trans('quendistudio.dynamicpdf::lang.revisions.restore_success'));
         }
 
         return redirect()->refresh();
@@ -301,7 +301,7 @@ trait ManagesViewRecords
         $revision = $model->revisions()->find((int) post('revision'));
 
         if (! $revision instanceof Revision) {
-            throw new ApplicationException(trans('renatio.dynamicpdf::lang.revisions.not_found'));
+            throw new ApplicationException(trans('quendistudio.dynamicpdf::lang.revisions.not_found'));
         }
 
         $changes = (new RevisionHistory($model, $this->formGetWidget()?->getFields() ?? []))->changesOf($revision);
@@ -317,7 +317,7 @@ trait ManagesViewRecords
     protected function resetToView(Layout|Template $model): void
     {
         if (! $model->hasView()) {
-            throw new ApplicationException(trans('renatio.dynamicpdf::lang.templates.reset_view_only'));
+            throw new ApplicationException(trans('quendistudio.dynamicpdf::lang.templates.reset_view_only'));
         }
 
         $previous = $model->revisionSnapshot();
@@ -332,16 +332,24 @@ trait ManagesViewRecords
         $this->requireFormPermission('modelDelete');
 
         if ($this->formFindModelObject($recordId)->hasView()) {
-            throw new ApplicationException(trans('renatio.dynamicpdf::lang.templates.delete_view_refused'));
+            throw new ApplicationException(trans('quendistudio.dynamicpdf::lang.templates.delete_view_refused'));
         }
 
         return $this->asExtension('FormController')->update_onDelete($recordId);
     }
 
+    public function formCheckPermission(string $permission): bool
+    {
+        $permissions = (array) $this->asExtension('FormController')->getConfig('permissions', []);
+        $code = $permissions[$permission] ?? null;
+
+        return ! is_string($code) || $code === '' || (bool) BackendAuth::getUser()?->hasAccess($code);
+    }
+
     protected function requireFormPermission(string $permission): void
     {
         if (! $this->formCheckPermission($permission)) {
-            throw new ForbiddenException;
+            throw new ApplicationException(trans('backend::lang.page.access_denied.label'));
         }
     }
 
@@ -351,7 +359,7 @@ trait ManagesViewRecords
             report($e);
         }
 
-        return trans('renatio.dynamicpdf::lang.templates.preview_failed', ['message' => $e->getMessage()]);
+        return trans('quendistudio.dynamicpdf::lang.templates.preview_failed', ['message' => $e->getMessage()]);
     }
 
     /**

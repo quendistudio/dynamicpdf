@@ -72,3 +72,6 @@ v9.0.0:
     - 20261012_0002_create_revisions_table.php
 v9.0.1:
     - Keep TLS verification on in production, log sandbox misses, whitespace-tolerant layout detection.
+v9.0.2:
+    - 'Rename database tables to Quendistudio names and rewrite stored asset paths and demo codes.'
+    - 20261221_0001_quendistudio_schema_identity.php

@@ -1,14 +1,14 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use October\Rain\Exception\ApplicationException;
 use October\Rain\Exception\ValidationException;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 use System\Models\File;
 use Throwable;
 
@@ -73,7 +73,7 @@ class ImportTemplates
     protected function validate(array $payload): void
     {
         if (($payload['format'] ?? null) !== ExportTemplates::FORMAT) {
-            throw new ApplicationException('The file is not a Renatio.DynamicPDF export.');
+            throw new ApplicationException('The file is not a Quendistudio.DynamicPDF export.');
         }
 
         if (($payload['version'] ?? null) !== ExportTemplates::VERSION) {

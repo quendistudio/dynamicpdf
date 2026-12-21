@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\File as Files;
@@ -29,7 +29,7 @@ class LocalFiles
         $stream = $disk?->readStream($file->getDiskPath());
 
         if (! is_resource($stream)) {
-            Log::warning("Renatio.DynamicPDF could not read {$file->getDiskPath()} for the PDF.");
+            Log::warning("Quendistudio.DynamicPDF could not read {$file->getDiskPath()} for the PDF.");
 
             return '';
         }
@@ -46,7 +46,7 @@ class LocalFiles
         }
 
         if ($written === false) {
-            Log::warning("Renatio.DynamicPDF could not copy {$file->getDiskPath()} for the PDF.");
+            Log::warning("Quendistudio.DynamicPDF could not copy {$file->getDiskPath()} for the PDF.");
 
             return '';
         }

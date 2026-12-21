@@ -1,16 +1,13 @@
-<?php
+<?php namespace Quendistudio\DynamicPDF\Updates;
 
-namespace Renatio\DynamicPDF\Updates;
-
-use October\Rain\Database\Schema\Blueprint;
-use October\Rain\Database\Updates\Migration;
 use Schema;
+use Winter\Storm\Database\Updates\Migration;
 
 class CreateTemplatesTable extends Migration
 {
     public function up(): void
     {
-        Schema::create('renatio_dynamicpdf_pdf_templates', function (Blueprint $table) {
+        Schema::create('renatio_dynamicpdf_pdf_templates', function ($table) {
             $table->increments('id');
             $table->unsignedInteger('layout_id')->index()->nullable();
             $table->string('code')->index();

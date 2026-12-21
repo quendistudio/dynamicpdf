@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Traits;
+namespace Quendistudio\DynamicPDF\Traits;
 
 use Illuminate\Database\UniqueConstraintViolationException;
 
@@ -10,7 +10,7 @@ trait Duplicates
     {
         $copy = $this->replicateWithRelations();
         $copy->code = $this->uniqueCopyCode((string) $this->code);
-        $copy->{$this->labelAttribute()} = $this->{$this->labelAttribute()} . ' ' . trans('renatio.dynamicpdf::lang.templates.copy_suffix');
+        $copy->{$this->labelAttribute()} = $this->{$this->labelAttribute()} . ' ' . trans('quendistudio.dynamicpdf::lang.templates.copy_suffix');
         $copy->markAsCustomised();
 
         try {

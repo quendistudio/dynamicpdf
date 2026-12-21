@@ -1,7 +1,7 @@
 <?php
 
 use October\Rain\Support\Facades\Site;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
 
 describe('Layout form', function () {
     beforeEach(function () {

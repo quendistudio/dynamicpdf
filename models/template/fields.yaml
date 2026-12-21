@@ -5,27 +5,27 @@ fields:
         path: field_view_status
 
     title:
-        label: renatio.dynamicpdf::lang.templates.title
+        label: quendistudio.dynamicpdf::lang.templates.title
         span: row
         spanClass: col-md-4
 
     code@create:
-        label: renatio.dynamicpdf::lang.templates.code
-        comment: renatio.dynamicpdf::lang.templates.code_comment
+        label: quendistudio.dynamicpdf::lang.templates.code
+        comment: quendistudio.dynamicpdf::lang.templates.code_comment
         preset: title
         span: row
         spanClass: col-md-4
 
     code@update:
-        label: renatio.dynamicpdf::lang.templates.code
+        label: quendistudio.dynamicpdf::lang.templates.code
         disabled: true
         span: row
         spanClass: col-md-4
 
     layout:
-        label: renatio.dynamicpdf::lang.templates.layout
+        label: quendistudio.dynamicpdf::lang.templates.layout
         type: relation
-        emptyOption: renatio.dynamicpdf::lang.templates.empty_option
+        emptyOption: quendistudio.dynamicpdf::lang.templates.empty_option
         span: row
         spanClass: col-md-4
 
@@ -36,7 +36,7 @@ secondaryTabs:
         content_html:
             type: codeeditor
             size: giant
-            tab: renatio.dynamicpdf::lang.templates.content_html
+            tab: quendistudio.dynamicpdf::lang.templates.content_html
             language: twig
             stretch: true
             attributes:
@@ -44,14 +44,14 @@ secondaryTabs:
                 aria-label: HTML
 
         _variables:
-            tab: renatio.dynamicpdf::lang.templates.content_html
+            tab: quendistudio.dynamicpdf::lang.templates.content_html
             type: partial
             path: field_variables
             cssClass: dynamicpdf-editor-hint
             dependsOn: sample_data
 
         sample_data:
-            tab: renatio.dynamicpdf::lang.templates.sample_data
+            tab: quendistudio.dynamicpdf::lang.templates.sample_data
             type: codeeditor
             language: javascript
             size: giant
@@ -61,33 +61,33 @@ secondaryTabs:
                 aria-label: JSON
 
         _sample_data_hint:
-            tab: renatio.dynamicpdf::lang.templates.sample_data
+            tab: quendistudio.dynamicpdf::lang.templates.sample_data
             type: partial
             path: field_editor_hint
-            text: renatio.dynamicpdf::lang.templates.sample_data_comment
+            text: quendistudio.dynamicpdf::lang.templates.sample_data_comment
             cssClass: dynamicpdf-editor-hint
 
         size:
-            tab: renatio.dynamicpdf::lang.tab.options
-            label: renatio.dynamicpdf::lang.templates.size
+            tab: quendistudio.dynamicpdf::lang.tab.options
+            label: quendistudio.dynamicpdf::lang.templates.size
             type: dropdown
-            emptyOption: renatio.dynamicpdf::lang.options.empty
+            emptyOption: quendistudio.dynamicpdf::lang.options.empty
             span: left
 
         orientation:
-            tab: renatio.dynamicpdf::lang.tab.options
-            label: renatio.dynamicpdf::lang.templates.orientation
+            tab: quendistudio.dynamicpdf::lang.tab.options
+            label: quendistudio.dynamicpdf::lang.templates.orientation
             type: dropdown
-            emptyOption: renatio.dynamicpdf::lang.options.empty
+            emptyOption: quendistudio.dynamicpdf::lang.options.empty
             span: right
 
         description:
-            tab: renatio.dynamicpdf::lang.tab.options
-            label: renatio.dynamicpdf::lang.templates.description
+            tab: quendistudio.dynamicpdf::lang.tab.options
+            label: quendistudio.dynamicpdf::lang.templates.description
             type: textarea
             size: small
 
         _revisions@update:
-            tab: renatio.dynamicpdf::lang.tab.history
+            tab: quendistudio.dynamicpdf::lang.tab.history
             type: partial
             path: field_revisions

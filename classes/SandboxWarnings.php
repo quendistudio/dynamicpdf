@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
@@ -61,7 +61,7 @@ class SandboxWarnings
         $this->logged[$key] = true;
         $class = $model::class;
 
-        Log::warning("Renatio.DynamicPDF sandbox: \"{$item}\" in {$this->template} on line {$line} is null, because {$class}::{$item} is {$reason}. See the 9.0.0 upgrade guide.");
+        Log::warning("Quendistudio.DynamicPDF sandbox: \"{$item}\" in {$this->template} on line {$line} is null, because {$class}::{$item} is {$reason}. See the 9.0.0 upgrade guide.");
     }
 
     /**

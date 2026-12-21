@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use System\Twig\SecurityPolicy;
 use Twig\Cache\FilesystemCache;
@@ -15,7 +15,7 @@ class TwigSandbox
 {
     public function enabled(): bool
     {
-        return (bool) config('renatio.dynamicpdf.sandbox', true);
+        return (bool) config('quendistudio.dynamicpdf.sandbox', true);
     }
 
     public function apply(Environment $twig): Environment

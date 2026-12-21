@@ -6,9 +6,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use October\Rain\Database\Model;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\TwigRenderer;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\TwigRenderer;
+use Quendistudio\DynamicPDF\Models\Template;
 use System\Models\File;
 use Twig\Environment;
 use Twig\Error\Error as TwigError;
@@ -25,7 +25,7 @@ function extendSandboxedTwig(Closure $extend): void
     $instances = (fn (): array => $this->instances)->call(app());
 
     foreach (array_keys($instances) as $key) {
-        if (str_starts_with($key, 'renatio.dynamicpdf.twig.')) {
+        if (str_starts_with($key, 'quendistudio.dynamicpdf.twig.')) {
             app()->forgetInstance($key);
         }
     }
@@ -233,7 +233,7 @@ describe('Twig sandbox', function () {
     });
 
     it('renders live objects without the sandbox when it is disabled', function (?string $theme) {
-        config(['renatio.dynamicpdf.sandbox' => false]);
+        config(['quendistudio.dynamicpdf.sandbox' => false]);
         $this->activateTheme($theme);
         $victim = $this->createTemplate();
 

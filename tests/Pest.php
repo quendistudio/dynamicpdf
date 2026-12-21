@@ -2,7 +2,7 @@
 
 use Backend\Facades\BackendAuth;
 use Backend\Models\User;
-use Renatio\DynamicPDF\Tests\TestCase;
+use Quendistudio\DynamicPDF\Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->beforeEach(fn () => $this->setUpOctoberPlugin())
@@ -23,7 +23,7 @@ function actingAsPdfUserWith(array $permissions): User
     $granted = ['general.backend' => 1];
 
     foreach ($permissions as $permission) {
-        $granted['renatio.dynamicpdf.' . $permission] = 1;
+        $granted['quendistudio.dynamicpdf.' . $permission] = 1;
     }
 
     /** @var User $user */
@@ -40,6 +40,23 @@ function actingAsPdfUserWith(array $permissions): User
     BackendAuth::login($user);
 
     return $user;
+}
+
+function useLegacyDynamicPdfTables(): void
+{
+    (new Quendistudio\DynamicPDF\Updates\LegacyDynamicPdfSchema())->renameTablesToLegacy();
+}
+
+function applyQuendistudioDynamicPdfSchema(): void
+{
+    dynamicPdfUpdate('20261221_0001_quendistudio_schema_identity.php')->up();
+}
+
+function dynamicPdfUpdate(string $script): object
+{
+    return (new \Winter\Storm\Database\Updater)->resolve(
+        plugins_path('quendistudio/dynamicpdf/updates/' . $script)
+    );
 }
 
 /**

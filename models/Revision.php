@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Models;
+namespace Quendistudio\DynamicPDF\Models;
 
 use Backend\Models\Preference;
 use Carbon\Carbon;
@@ -28,7 +28,7 @@ class Revision extends Model
 
     public const UPDATED_AT = null;
 
-    public $table = 'renatio_dynamicpdf_revisions';
+    public $table = 'quendistudio_dynamicpdf_revisions';
 
     /** @var list<string> */
     protected $fillable = ['user_id', 'user_name', 'data'];

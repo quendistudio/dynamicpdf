@@ -1,9 +1,9 @@
 <?php
 
-namespace Renatio\DynamicPDF\Console;
+namespace Quendistudio\DynamicPDF\Console;
 
 use Illuminate\Console\Command;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
 
 class Sync extends Command
 {

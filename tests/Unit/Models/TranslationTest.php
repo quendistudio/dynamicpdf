@@ -1,10 +1,10 @@
 <?php
 
 use October\Rain\Support\Facades\Site;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 
 describe('Native model translation', function () {
     describe('view-driven template with a translation', function () {
@@ -31,7 +31,7 @@ describe('Native model translation', function () {
 
             Site::withContext($this->site->id, fn () => (new SyncTemplates)->handle());
 
-            $stored = Db::table('renatio_dynamicpdf_pdf_templates')->where('code', 'acme::pdf.invoice')->first();
+            $stored = Db::table('quendistudio_dynamicpdf_pdf_templates')->where('code', 'acme::pdf.invoice')->first();
 
             expect($stored->content_html)->toBe('<p>Revised invoice</p>')
                 ->and($this->findTemplate('acme::pdf.invoice')->getTranslation('content_html', 'de', false))
@@ -62,7 +62,7 @@ describe('Native model translation', function () {
 
         $fetched = Site::withContext($site->id, fn (): Layout => $this->findLayout('acme::pdf.layouts.base'));
 
-        expect(Db::table('renatio_dynamicpdf_pdf_layouts')->where('code', 'acme::pdf.layouts.base')->value('content_html'))->toBe('<p>Revised layout</p>')
+        expect(Db::table('quendistudio_dynamicpdf_pdf_layouts')->where('code', 'acme::pdf.layouts.base')->value('content_html'))->toBe('<p>Revised layout</p>')
             ->and($fetched->content_html)->toBe('<p>Deutsches Layout</p>')
             ->and($fetched->is_custom)->toBeFalse();
     });
@@ -117,7 +117,7 @@ describe('Native model translation', function () {
 
     it('removes the translations of a template the sync prunes', function () {
         $this->enableTranslation('de');
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice']);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice']);
         $template = $this->createTemplate(['code' => 'gone::pdf.stale', 'is_custom' => false]);
         $template->setTranslation('content_html', 'de', 'DE-BODY');
         $template->save();
@@ -131,7 +131,7 @@ describe('Native model translation', function () {
     it('removes the translations of the demo templates when the demo is disabled', function () {
         $this->enableTranslation('de');
         Artisan::call('dynamicpdf:demo');
-        $template = $this->findTemplate('renatio.dynamicpdf::pdf.invoice');
+        $template = $this->findTemplate('quendistudio.dynamicpdf::pdf.invoice');
         $template->setTranslation('content_html', 'de', 'DE-BODY');
         $template->save();
 

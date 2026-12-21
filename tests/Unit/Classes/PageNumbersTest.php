@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\File;
 
 describe('Page numbers', function () {
-    $twoPages = function (): \Renatio\DynamicPDF\Classes\PDFWrapper {
+    $twoPages = function (): \Quendistudio\DynamicPDF\Classes\PDFWrapper {
         $wrapper = app('dynamicpdf');
         $wrapper->setOption(['defaultFont' => 'serif', 'pdfBackend' => 'CPDF']);
         $wrapper->loadHTML('<p>one</p><p style="page-break-before: always;">two</p>');

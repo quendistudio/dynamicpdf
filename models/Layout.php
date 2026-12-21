@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Models;
+namespace Quendistudio\DynamicPDF\Models;
 
 use Illuminate\Support\Arr;
 use October\Rain\Database\Model;
@@ -8,15 +8,15 @@ use October\Rain\Database\Traits\Nullable;
 use October\Rain\Database\Traits\Validation;
 use October\Rain\Exception\ApplicationException;
 use October\Rain\Exception\ValidationException;
-use Renatio\DynamicPDF\Classes\LessCompiler;
-use Renatio\DynamicPDF\Classes\PageNumbers;
-use Renatio\DynamicPDF\Classes\PDF;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\PDFParser;
-use Renatio\DynamicPDF\Traits\Duplicates;
-use Renatio\DynamicPDF\Traits\FollowsView;
-use Renatio\DynamicPDF\Traits\HasRevisions;
-use Renatio\DynamicPDF\Traits\ValidatesContent;
+use Quendistudio\DynamicPDF\Classes\LessCompiler;
+use Quendistudio\DynamicPDF\Classes\PageNumbers;
+use Quendistudio\DynamicPDF\Classes\PDF;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\PDFParser;
+use Quendistudio\DynamicPDF\Traits\Duplicates;
+use Quendistudio\DynamicPDF\Traits\FollowsView;
+use Quendistudio\DynamicPDF\Traits\HasRevisions;
+use Quendistudio\DynamicPDF\Traits\ValidatesContent;
 use System\Models\File;
 
 /**
@@ -77,7 +77,7 @@ class Layout extends Model
 
     public const REVISION_ATTACHMENTS = ['background_img'];
 
-    public $table = 'renatio_dynamicpdf_pdf_layouts';
+    public $table = 'quendistudio_dynamicpdf_pdf_layouts';
 
     /** @var array<int, string> */
     public $translatable = ['content_html', 'content_css', 'page_numbers_text'];
@@ -99,12 +99,12 @@ class Layout extends Model
 
     /** @var array<string, string> */
     public $attributeNames = [
-        'content_html' => 'renatio.dynamicpdf::lang.templates.content_html',
+        'content_html' => 'quendistudio.dynamicpdf::lang.templates.content_html',
     ];
 
     /** @var array<string, string> */
     public $customMessages = [
-        'code.regex' => 'renatio.dynamicpdf::lang.templates.code_format',
+        'code.regex' => 'quendistudio.dynamicpdf::lang.templates.code_format',
     ];
 
     /** @var array<string, string> */
@@ -180,7 +180,7 @@ class Layout extends Model
         $titles = Template::where('layout_id', $this->id)->pluck('title');
 
         if ($titles->isNotEmpty()) {
-            throw new ApplicationException(trans_choice('renatio.dynamicpdf::lang.layout.delete_in_use', $titles->count(), ['templates' => $titles->implode(', ')]));
+            throw new ApplicationException(trans_choice('quendistudio.dynamicpdf::lang.layout.delete_in_use', $titles->count(), ['templates' => $titles->implode(', ')]));
         }
     }
 
@@ -241,7 +241,7 @@ class Layout extends Model
             return null;
         }
 
-        $text = $this->page_numbers_text ?: trans('renatio.dynamicpdf::lang.page_numbers.default_text', [], $locale);
+        $text = $this->page_numbers_text ?: trans('quendistudio.dynamicpdf::lang.page_numbers.default_text', [], $locale);
         $font = $this->page_numbers_font ?: (preg_match('/[^\x00-\x{FF}]/u', $text) ? PageNumbers::UNICODE_FONT : null);
 
         return new PageNumbers(

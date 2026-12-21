@@ -1,37 +1,37 @@
 <?php
 
 use Illuminate\Support\Facades\Artisan;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Models\Template;
 
 describe('dynamicpdf:sync', function () {
     it('creates registered views and reports what it did', function () {
-        PDFManager::instance()->registerLayouts(['renatio.dynamicpdf::pdf.layouts.default', 'renatio.dynamicpdf::pdf.layouts.missing']);
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice']);
+        PDFManager::instance()->registerLayouts(['quendistudio.dynamicpdf::pdf.layouts.default', 'quendistudio.dynamicpdf::pdf.layouts.missing']);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice']);
 
         $exitCode = Artisan::call('dynamicpdf:sync');
         $output = Artisan::output();
 
-        expect(Template::whereCode('renatio.dynamicpdf::pdf.invoice')->exists())->toBeTrue()
-            ->and($output)->toContain('renatio.dynamicpdf::pdf.layouts.default')
-            ->and($output)->toContain('renatio.dynamicpdf::pdf.invoice')
-            ->and($output)->toContain('renatio.dynamicpdf::pdf.layouts.missing')
+        expect(Template::whereCode('quendistudio.dynamicpdf::pdf.invoice')->exists())->toBeTrue()
+            ->and($output)->toContain('quendistudio.dynamicpdf::pdf.layouts.default')
+            ->and($output)->toContain('quendistudio.dynamicpdf::pdf.invoice')
+            ->and($output)->toContain('quendistudio.dynamicpdf::pdf.layouts.missing')
             ->and($exitCode)->toBe(1);
     });
 
     it('fails for a stored view-driven record whose view file went missing', function (string $kind) {
         if ($kind === 'template') {
-            PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.gone']);
-            $this->createTemplate(['code' => 'renatio.dynamicpdf::pdf.gone', 'is_custom' => false]);
+            PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.gone']);
+            $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.gone', 'is_custom' => false]);
         } else {
-            PDFManager::instance()->registerLayouts(['renatio.dynamicpdf::pdf.gone']);
-            $this->createLayout(['code' => 'renatio.dynamicpdf::pdf.gone', 'is_custom' => false]);
+            PDFManager::instance()->registerLayouts(['quendistudio.dynamicpdf::pdf.gone']);
+            $this->createLayout(['code' => 'quendistudio.dynamicpdf::pdf.gone', 'is_custom' => false]);
         }
 
         $exitCode = Artisan::call('dynamicpdf:sync');
 
         expect($exitCode)->toBe(1)
-            ->and(Artisan::output())->toContain('Failed')->toContain('renatio.dynamicpdf::pdf.gone');
+            ->and(Artisan::output())->toContain('Failed')->toContain('quendistudio.dynamicpdf::pdf.gone');
     })->with(['template', 'layout']);
 
     it('lists orphaned templates and deletes them with --prune', function () {

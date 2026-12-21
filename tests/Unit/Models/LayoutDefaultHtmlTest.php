@@ -7,8 +7,8 @@ use League\Flysystem\DecoratedAdapter;
 use League\Flysystem\Filesystem as Flysystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use October\Rain\Support\Facades\Yaml;
-use Renatio\DynamicPDF\Classes\LocalFiles;
-use Renatio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Classes\LocalFiles;
+use Quendistudio\DynamicPDF\Models\Layout;
 use System\Models\File;
 
 describe('Default layout HTML', function () {
@@ -16,7 +16,7 @@ describe('Default layout HTML', function () {
         $this->uploads = $this->temporaryDirectory('uploads');
         config(['filesystems.disks.uploads.root' => $this->uploads]);
         Storage::forgetDisk('uploads');
-        $fields = Yaml::parseFile(plugins_path('renatio/dynamicpdf/models/layout/fields.yaml'));
+        $fields = Yaml::parseFile(plugins_path('quendistudio/dynamicpdf/models/layout/fields.yaml'));
         $this->layout = $this->createLayout([
             'code' => 'acme::pdf.layouts.default',
             'content_html' => $fields['secondaryTabs']['fields']['content_html']['default'],

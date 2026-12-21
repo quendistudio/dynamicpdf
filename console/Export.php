@@ -1,11 +1,11 @@
 <?php
 
-namespace Renatio\DynamicPDF\Console;
+namespace Quendistudio\DynamicPDF\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use October\Rain\Exception\ApplicationException;
-use Renatio\DynamicPDF\Classes\ExportTemplates;
+use Quendistudio\DynamicPDF\Classes\ExportTemplates;
 use Symfony\Component\Console\Output\OutputInterface;
 
 class Export extends Command

@@ -1,15 +1,15 @@
 <?php
 
-namespace Renatio\DynamicPDF\Console;
+namespace Quendistudio\DynamicPDF\Console;
 
 use Composer\InstalledVersions;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\View;
 use InvalidArgumentException;
-use Renatio\DynamicPDF\Classes\Codes;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\Codes;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 use Throwable;
 
 class Check extends Command

@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Barryvdh\DomPDF\PDF;
 use Dompdf\Adapter\CPDF;
@@ -11,8 +11,8 @@ use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Mail\Attachment;
 use Illuminate\Support\Facades\Log;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 use RuntimeException;
 use System\Models\File;
 use Throwable;
@@ -436,13 +436,13 @@ class PDFWrapper extends PDF
         $fontDir = $this->dompdf->getOptions()->getFontDir();
 
         if ($fontDir && ! is_dir($fontDir) && ! @mkdir($fontDir, 0755, true) && ! is_dir($fontDir)) {
-            Log::error("Renatio.DynamicPDF could not create the dompdf font directory {$fontDir}.");
+            Log::error("Quendistudio.DynamicPDF could not create the dompdf font directory {$fontDir}.");
         }
     }
 
     protected function applyCertificatePolicy(): void
     {
-        if (config('renatio.dynamicpdf.allow_self_signed_certificates')) {
+        if (config('quendistudio.dynamicpdf.allow_self_signed_certificates')) {
             $this->allowSelfSignedCertificates();
         }
     }

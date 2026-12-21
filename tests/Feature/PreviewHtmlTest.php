@@ -1,9 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\File;
-use Renatio\DynamicPDF\Classes\PreviewFonts;
-use Renatio\DynamicPDF\Controllers\Layouts;
-use Renatio\DynamicPDF\Controllers\Templates;
+use Quendistudio\DynamicPDF\Classes\PreviewFonts;
+use Quendistudio\DynamicPDF\Controllers\Layouts;
+use Quendistudio\DynamicPDF\Controllers\Templates;
 
 describe('HTML preview', function () {
     beforeEach(fn () => actingAsPdfManager());
@@ -40,11 +40,11 @@ describe('HTML preview', function () {
     });
 
     it('links plugin assets by URL so the browser can load them', function () {
-        $layout = $this->createLayout(['content_html' => "<html><body><img src=\"{{ 'plugins/renatio/dynamicpdf/assets/img/october.png'|pdfasset }}\">{{ content_html|raw }}</body></html>"]);
+        $layout = $this->createLayout(['content_html' => "<html><body><img src=\"{{ 'plugins/quendistudio/dynamicpdf/assets/img/october.png'|pdfasset }}\">{{ content_html|raw }}</body></html>"]);
         $template = $this->createTemplate(['layout_id' => $layout->id]);
 
-        expect((new Templates)->html($template->id)->getContent())->toContain(url('plugins/renatio/dynamicpdf/assets/img/october.png'))
-            ->and((new Layouts)->html($layout->id)->getContent())->toContain(url('plugins/renatio/dynamicpdf/assets/img/october.png'));
+        expect((new Templates)->html($template->id)->getContent())->toContain(url('plugins/quendistudio/dynamicpdf/assets/img/october.png'))
+            ->and((new Layouts)->html($layout->id)->getContent())->toContain(url('plugins/quendistudio/dynamicpdf/assets/img/october.png'));
     });
 });
 
@@ -61,11 +61,11 @@ describe('HTML preview fonts', function () {
     });
 
     it('inlines application fonts declared in @font-face so the sandboxed preview can load them', function () {
-        $font = base64_encode(File::get(plugins_path('renatio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf')));
+        $font = base64_encode(File::get(plugins_path('quendistudio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf')));
         $layout = $this->createLayout(['content_html' => <<<'HTML'
             <html><head><style>
-            @font-face { font-family: 'Open Sans'; src: url('{{ 'plugins/renatio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf'|pdfasset }}'); }
-            @font-face { font-family: 'Open Sans'; font-weight: bold; src: local('Open Sans Bold'), url({{ 'plugins/renatio/dynamicpdf/assets/fonts/OpenSans-Bold.ttf'|app }}) format('truetype'), url("/plugins/renatio/dynamicpdf/assets/fonts/OpenSans-Italic.ttf") format("truetype"); }
+            @font-face { font-family: 'Open Sans'; src: url('{{ 'plugins/quendistudio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf'|pdfasset }}'); }
+            @font-face { font-family: 'Open Sans'; font-weight: bold; src: local('Open Sans Bold'), url({{ 'plugins/quendistudio/dynamicpdf/assets/fonts/OpenSans-Bold.ttf'|app }}) format('truetype'), url("/plugins/quendistudio/dynamicpdf/assets/fonts/OpenSans-Italic.ttf") format("truetype"); }
             </style></head><body>{{ content_html|raw }}</body></html>
             HTML]);
         $template = $this->createTemplate(['layout_id' => $layout->id]);
@@ -81,24 +81,24 @@ describe('HTML preview fonts', function () {
     it('accepts the host of the current request', function () {
         $this->app['request']->headers->set('HOST', 'preview.example.test');
 
-        expect(($this->preview)("url('http://preview.example.test/plugins/renatio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf')"))
+        expect(($this->preview)("url('http://preview.example.test/plugins/quendistudio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf')"))
             ->toContain("src: url('data:font/ttf;base64,");
     });
 
     it('leaves fonts it may not read untouched', function (string $url) {
         expect(($this->preview)("url('{$url}')"))->toContain("src: url('{$url}')");
     })->with([
-        'another host' => 'https://fonts.example.com/plugins/renatio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf',
-        'escape with ..' => '/plugins/renatio/dynamicpdf/../../../vendor/endroid/qr-code/assets/open_sans.ttf',
+        'another host' => 'https://fonts.example.com/plugins/quendistudio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf',
+        'escape with ..' => '/plugins/quendistudio/dynamicpdf/../../../vendor/endroid/qr-code/assets/open_sans.ttf',
         'font outside public directories' => '/vendor/endroid/qr-code/assets/open_sans.ttf',
-        'not a font' => '/plugins/renatio/dynamicpdf/assets/img/october.png',
+        'not a font' => '/plugins/quendistudio/dynamicpdf/assets/img/october.png',
         'config file' => '/config/app.php',
-        'missing file' => '/plugins/renatio/dynamicpdf/assets/fonts/Missing.ttf',
-        'plugin file the web server does not serve' => '/plugins/renatio/dynamicpdf/tests/fixtures/not-served.ttf',
+        'missing file' => '/plugins/quendistudio/dynamicpdf/assets/fonts/Missing.ttf',
+        'plugin file the web server does not serve' => '/plugins/quendistudio/dynamicpdf/tests/fixtures/not-served.ttf',
     ]);
 
     it('keeps the HTML when the font rewrite gives up on a huge document', function () {
-        $html = "<style>@font-face { src: url('/plugins/renatio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf'); }</style>";
+        $html = "<style>@font-face { src: url('/plugins/quendistudio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf'); }</style>";
         $backtrackLimit = (string) ini_get('pcre.backtrack_limit');
         ini_set('pcre.backtrack_limit', '10');
 
@@ -112,7 +112,7 @@ describe('HTML preview fonts', function () {
     });
 
     it('leaves url() outside @font-face untouched', function () {
-        expect(($this->preview)("url('/plugins/renatio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf')"))
-            ->toContain("background: url('/plugins/renatio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf')");
+        expect(($this->preview)("url('/plugins/quendistudio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf')"))
+            ->toContain("background: url('/plugins/quendistudio/dynamicpdf/assets/fonts/OpenSans-Regular.ttf')");
     });
 });

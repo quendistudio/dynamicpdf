@@ -2,18 +2,19 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\PDFParser;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
-use Renatio\DynamicPDF\Plugin;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\PDFParser;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Plugin;
 use System\Models\Parameter;
 
 describe('unlock_edited_layouts', function () {
     beforeEach(function () {
-        $replaceIsLocked = require plugins_path('renatio/dynamicpdf/updates/20261012_0001_replace_is_locked_with_is_custom_on_layouts.php');
+        useLegacyDynamicPdfTables();
+        $replaceIsLocked = dynamicPdfUpdate('20261012_0001_replace_is_locked_with_is_custom_on_layouts.php');
         $replaceIsLocked->down();
 
-        $this->migrate = fn () => (require plugins_path('renatio/dynamicpdf/updates/20260930_0001_unlock_edited_layouts.php'))->up();
+        $this->migrate = fn () => dynamicPdfUpdate('20260930_0001_unlock_edited_layouts.php')->up();
         $this->replaceIsLocked = fn () => $replaceIsLocked->up();
 
         $this->insertLayout = fn (string $code, string $name, string $html, ?string $css = null): int => DB::table('renatio_dynamicpdf_pdf_layouts')->insertGetId([
@@ -25,9 +26,11 @@ describe('unlock_edited_layouts', function () {
         $shipped = (new PDFParser)->parseContent(File::get(__DIR__ . '/../../fixtures/header_and_footer-8.0.3.htm'));
         $this->shipped = [$shipped['settings']['name'], $shipped['html'], $shipped['css']];
 
-        PDFManager::instance()->registerLayouts(['renatio.dynamicpdf::pdf.layouts.header_and_footer']);
+        PDFManager::instance()->registerLayouts(['quendistudio.dynamicpdf::pdf.layouts.header_and_footer']);
         $this->registerViewLayouts('unlockviews', ['layouts/letter' => "name = \"Letter\"\n==\np { color: red; }\n==\n<p>v2</p>"]);
     });
+
+    afterEach(fn () => applyQuendistudioDynamicPdfSchema());
 
     it('keeps a layout that holds its current view locked, whatever its line endings', function () {
         $id = ($this->insertLayout)('unlockviews::pdf.layouts.letter', 'Letter', "<p>v2</p>\r\n", "p { color: red; }\r\n");
@@ -47,13 +50,13 @@ describe('unlock_edited_layouts', function () {
     });
 
     it('keeps an unedited layout of an older plugin release locked and the sync then brings it up to date', function () {
-        $id = ($this->insertLayout)('renatio.dynamicpdf::pdf.layouts.header_and_footer', ...$this->shipped);
+        $id = ($this->insertLayout)('quendistudio.dynamicpdf::pdf.layouts.header_and_footer', ...$this->shipped);
 
         ($this->migrate)();
         ($this->replaceIsLocked)();
         (new SyncTemplates)->handle();
 
-        $current = (new PDFParser)->parseView('renatio.dynamicpdf::pdf.layouts.header_and_footer');
+        $current = (new PDFParser)->parseView('quendistudio.dynamicpdf::pdf.layouts.header_and_footer');
 
         expect(($this->row)($id))
             ->is_custom->toBeFalsy()
@@ -65,7 +68,7 @@ describe('unlock_edited_layouts', function () {
     it('unlocks an edited layout still flagged as locked so the sync never overwrites it', function () {
         [$name, $html, $css] = $this->shipped;
         $edited = str_replace('</body>', '<p>Our footer</p></body>', $html);
-        $id = ($this->insertLayout)('renatio.dynamicpdf::pdf.layouts.header_and_footer', $name, $edited, $css);
+        $id = ($this->insertLayout)('quendistudio.dynamicpdf::pdf.layouts.header_and_footer', $name, $edited, $css);
 
         ($this->migrate)();
         ($this->replaceIsLocked)();
@@ -103,7 +106,7 @@ describe('unlock_edited_layouts', function () {
     });
 
     it('keeps an unedited layout of this plugin locked while its view is not registered', function () {
-        $id = ($this->insertLayout)('renatio.dynamicpdf::pdf.layouts.header_and_footer', ...$this->shipped);
+        $id = ($this->insertLayout)('quendistudio.dynamicpdf::pdf.layouts.header_and_footer', ...$this->shipped);
         PDFManager::forgetInstance();
         Parameter::set(Plugin::DEMO_PARAMETER, 0);
 
@@ -125,7 +128,7 @@ describe('unlock_edited_layouts', function () {
 
     it('gives the same result when it runs twice', function () {
         $unedited = ($this->insertLayout)('unlockviews::pdf.layouts.letter', 'Letter', '<p>v2</p>', 'p { color: red; }');
-        $edited = ($this->insertLayout)('renatio.dynamicpdf::pdf.layouts.header_and_footer', 'Header and Footer', '<p>edited</p>');
+        $edited = ($this->insertLayout)('quendistudio.dynamicpdf::pdf.layouts.header_and_footer', 'Header and Footer', '<p>edited</p>');
 
         ($this->migrate)();
         ($this->migrate)();

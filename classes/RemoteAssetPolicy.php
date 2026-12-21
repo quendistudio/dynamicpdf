@@ -1,11 +1,9 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Dompdf\Dompdf;
 use Illuminate\Support\Facades\Log;
-use System\Classes\SiteManager;
-use System\Models\SiteDefinition;
 
 class RemoteAssetPolicy
 {
@@ -59,7 +57,7 @@ class RemoteAssetPolicy
     {
         if (! static::$productionWarned) {
             static::$productionWarned = true;
-            Log::warning('Renatio.DynamicPDF ignores allowSelfSignedCertificates() in production and keeps verifying TLS certificates.');
+            Log::warning('Quendistudio.DynamicPDF ignores allowSelfSignedCertificates() in production and keeps verifying TLS certificates.');
         }
     }
 
@@ -94,11 +92,7 @@ class RemoteAssetPolicy
      */
     public function applicationHosts(): array
     {
-        $urls = SiteManager::instance()->listEnabled()
-            ->filter(fn (SiteDefinition $site): bool => (bool) $site->is_custom_url)
-            ->pluck('app_url')
-            ->push(config('app.url'))
-            ->all();
+        $urls = [config('app.url')];
 
         return array_values(array_filter(array_map(
             fn ($url): string => mb_strtolower($this->hostOf((string) $url)),

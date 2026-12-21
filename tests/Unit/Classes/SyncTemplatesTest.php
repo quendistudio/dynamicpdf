@@ -4,25 +4,25 @@ use Backend\Facades\Backend;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
-use Renatio\DynamicPDF\Controllers\Templates;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
-use Renatio\DynamicPDF\Plugin;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Controllers\Templates;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Plugin;
 
 describe('SyncTemplates', function () {
     beforeEach(function () {
-        PDFManager::instance()->registerLayouts(['renatio.dynamicpdf::pdf.layouts.default']);
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice']);
+        PDFManager::instance()->registerLayouts(['quendistudio.dynamicpdf::pdf.layouts.default']);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice']);
     });
 
     it('creates registered layouts and templates from their views', function () {
         (new SyncTemplates)->handle();
 
-        expect(Layout::byCode('renatio.dynamicpdf::pdf.layouts.default')->is_custom)->toBeFalse()
-            ->and(Template::byCode('renatio.dynamicpdf::pdf.invoice')->is_custom)->toBeFalse()
-            ->and(Template::whereCode('renatio.dynamicpdf::pdf.invoice')->exists())->toBeTrue();
+        expect(Layout::byCode('quendistudio.dynamicpdf::pdf.layouts.default')->is_custom)->toBeFalse()
+            ->and(Template::byCode('quendistudio.dynamicpdf::pdf.invoice')->is_custom)->toBeFalse()
+            ->and(Template::whereCode('quendistudio.dynamicpdf::pdf.invoice')->exists())->toBeTrue();
     });
 
     it('keeps and reports templates that are no longer registered, with their translations', function () {
@@ -58,43 +58,43 @@ describe('SyncTemplates', function () {
     })->with(['other views registered' => true, 'nothing registered' => false]);
 
     it('skips a registered code without a view file, logs it and still creates the others', function () {
-        PDFManager::instance()->registerLayouts(['renatio.dynamicpdf::pdf.layouts.missing']);
+        PDFManager::instance()->registerLayouts(['quendistudio.dynamicpdf::pdf.layouts.missing']);
         $log = Log::spy();
 
         (new SyncTemplates)->handle();
 
         $log->shouldHaveReceived('error')->once()->withArgs(fn (string $message): bool => str_contains($message, 'pdf.layouts.missing'));
 
-        expect(Layout::whereCode('renatio.dynamicpdf::pdf.layouts.missing')->exists())->toBeFalse()
-            ->and(Layout::whereCode('renatio.dynamicpdf::pdf.layouts.default')->exists())->toBeTrue()
-            ->and(Template::whereCode('renatio.dynamicpdf::pdf.invoice')->exists())->toBeTrue();
+        expect(Layout::whereCode('quendistudio.dynamicpdf::pdf.layouts.missing')->exists())->toBeFalse()
+            ->and(Layout::whereCode('quendistudio.dynamicpdf::pdf.layouts.default')->exists())->toBeTrue()
+            ->and(Template::whereCode('quendistudio.dynamicpdf::pdf.invoice')->exists())->toBeTrue();
     });
 
     it('does not synchronise on plugin boot or controller construction', function () {
         (new Plugin(app()))->boot();
         new Templates;
 
-        expect(Template::whereCode('renatio.dynamicpdf::pdf.invoice')->exists())->toBeFalse();
+        expect(Template::whereCode('quendistudio.dynamicpdf::pdf.invoice')->exists())->toBeFalse();
     });
 
     it('keeps a stored template whose view file went missing', function () {
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.gone']);
-        $this->createTemplate(['code' => 'renatio.dynamicpdf::pdf.gone', 'is_custom' => false, 'content_html' => '<p>stored</p>']);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.gone']);
+        $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.gone', 'is_custom' => false, 'content_html' => '<p>stored</p>']);
         $log = Log::spy();
 
-        expect(Template::byCode('renatio.dynamicpdf::pdf.gone')->content_html)->toBe('<p>stored</p>');
+        expect(Template::byCode('quendistudio.dynamicpdf::pdf.gone')->content_html)->toBe('<p>stored</p>');
 
-        $log->shouldHaveReceived('error')->once()->withArgs(fn (string $message): bool => str_contains($message, 'could not read the view of renatio.dynamicpdf::pdf.gone'));
+        $log->shouldHaveReceived('error')->once()->withArgs(fn (string $message): bool => str_contains($message, 'could not read the view of quendistudio.dynamicpdf::pdf.gone'));
     });
 
     it('keeps a stored layout whose view file went missing', function () {
-        PDFManager::instance()->registerLayouts(['renatio.dynamicpdf::pdf.layouts.gone']);
-        $this->createLayout(['code' => 'renatio.dynamicpdf::pdf.layouts.gone', 'is_custom' => false, 'content_html' => '<p>stored</p>']);
+        PDFManager::instance()->registerLayouts(['quendistudio.dynamicpdf::pdf.layouts.gone']);
+        $this->createLayout(['code' => 'quendistudio.dynamicpdf::pdf.layouts.gone', 'is_custom' => false, 'content_html' => '<p>stored</p>']);
         $log = Log::spy();
 
-        expect(Layout::byCode('renatio.dynamicpdf::pdf.layouts.gone')->content_html)->toBe('<p>stored</p>');
+        expect(Layout::byCode('quendistudio.dynamicpdf::pdf.layouts.gone')->content_html)->toBe('<p>stored</p>');
 
-        $log->shouldHaveReceived('error')->once()->withArgs(fn (string $message): bool => str_contains($message, 'could not read the view of renatio.dynamicpdf::pdf.layouts.gone'));
+        $log->shouldHaveReceived('error')->once()->withArgs(fn (string $message): bool => str_contains($message, 'could not read the view of quendistudio.dynamicpdf::pdf.layouts.gone'));
     });
 
     it('writes a changed view file back to the row of a non-customised template', function () {
@@ -107,7 +107,7 @@ describe('SyncTemplates', function () {
 
         $sync->handle();
 
-        $row = DB::table('renatio_dynamicpdf_pdf_templates')->where('code', 'syncviews::pdf.a')->first();
+        $row = DB::table('quendistudio_dynamicpdf_pdf_templates')->where('code', 'syncviews::pdf.a')->first();
 
         expect($row->title)->toBe('Second')
             ->and($row->content_html)->toBe('<p>v2</p>')
@@ -123,7 +123,7 @@ describe('SyncTemplates', function () {
         $sync = new SyncTemplates;
         $sync->handle();
 
-        $row = DB::table('renatio_dynamicpdf_pdf_templates')->where('code', 'syncviews::pdf.a')->first();
+        $row = DB::table('quendistudio_dynamicpdf_pdf_templates')->where('code', 'syncviews::pdf.a')->first();
 
         expect($row->title)->toBe('First')
             ->and($row->content_html)->toBe('<p>v1</p>')
@@ -137,7 +137,7 @@ describe('SyncTemplates', function () {
         $sync = new SyncTemplates;
         $sync->handle();
 
-        $row = DB::table('renatio_dynamicpdf_pdf_templates')->where('code', 'syncviews::pdf.a')->first();
+        $row = DB::table('quendistudio_dynamicpdf_pdf_templates')->where('code', 'syncviews::pdf.a')->first();
 
         expect($row->title)->toBe('First')
             ->and($row->content_html)->toBe('<p>v1</p>')
@@ -152,7 +152,7 @@ describe('SyncTemplates', function () {
         $sync = new SyncTemplates;
         $sync->handle();
 
-        $row = DB::table('renatio_dynamicpdf_pdf_templates')->where('code', 'syncviews::pdf.a')->first();
+        $row = DB::table('quendistudio_dynamicpdf_pdf_templates')->where('code', 'syncviews::pdf.a')->first();
 
         expect((int) $row->layout_id)->toBe($layout->id)
             ->and($sync->report()['updated'])->toBe([]);
@@ -164,7 +164,7 @@ describe('SyncTemplates', function () {
 
         (new SyncTemplates)->handle();
 
-        expect(DB::table('renatio_dynamicpdf_pdf_templates')->where('code', 'syncviews::pdf.a')->value('title'))->toBe('Mine');
+        expect(DB::table('quendistudio_dynamicpdf_pdf_templates')->where('code', 'syncviews::pdf.a')->value('title'))->toBe('Mine');
     });
 
     it('writes a changed view file back to the row of a locked layout', function () {
@@ -177,7 +177,7 @@ describe('SyncTemplates', function () {
 
         $sync->handle();
 
-        $row = DB::table('renatio_dynamicpdf_pdf_layouts')->where('code', 'syncviews::pdf.layouts.a')->first();
+        $row = DB::table('quendistudio_dynamicpdf_pdf_layouts')->where('code', 'syncviews::pdf.layouts.a')->first();
 
         expect($row)
             ->name->toBe('Second')
@@ -194,7 +194,7 @@ describe('SyncTemplates', function () {
         $sync = new SyncTemplates;
         $sync->handle();
 
-        expect(DB::table('renatio_dynamicpdf_pdf_layouts')->where('code', 'syncviews::pdf.layouts.a')->value('content_html'))->toBe('<p>mine</p>')
+        expect(DB::table('quendistudio_dynamicpdf_pdf_layouts')->where('code', 'syncviews::pdf.layouts.a')->value('content_html'))->toBe('<p>mine</p>')
             ->and(Layout::byCode('syncviews::pdf.layouts.a')->content_html)->toBe('<p>mine</p>')
             ->and($sync->report()['updated'])->toBe([]);
     });
@@ -203,21 +203,21 @@ describe('SyncTemplates', function () {
         actingAsPdfManager();
 
         $this->listAction('templates::onPaginate', ['page' => 1])->assertOk();
-        $afterHandler = Template::whereCode('renatio.dynamicpdf::pdf.invoice')->exists();
+        $afterHandler = Template::whereCode('quendistudio.dynamicpdf::pdf.invoice')->exists();
 
-        $this->get(Backend::url('renatio/dynamicpdf/templates'))->assertOk();
+        $this->get(Backend::url('quendistudio/dynamicpdf/templates'))->assertOk();
 
         expect($afterHandler)->toBeFalse()
-            ->and(Template::whereCode('renatio.dynamicpdf::pdf.invoice')->exists())->toBeTrue();
+            ->and(Template::whereCode('quendistudio.dynamicpdf::pdf.invoice')->exists())->toBeTrue();
     });
 
     it('does not synchronise on a preview page', function (string $action) {
         $template = $this->createTemplate();
         actingAsPdfManager();
 
-        $this->get(Backend::url("renatio/dynamicpdf/templates/{$action}/{$template->id}"))->assertOk();
+        $this->get(Backend::url("quendistudio/dynamicpdf/templates/{$action}/{$template->id}"))->assertOk();
 
-        expect(Template::whereCode('renatio.dynamicpdf::pdf.invoice')->exists())->toBeFalse();
+        expect(Template::whereCode('quendistudio.dynamicpdf::pdf.invoice')->exists())->toBeFalse();
     })->with(['previewpdf', 'html', 'preview']);
 
     it('reports no update for a view with empty optional sections on the next sync', function () {
@@ -232,15 +232,15 @@ describe('SyncTemplates', function () {
     });
 
     it('logs a registered code whose view cannot be read once per process', function () {
-        PDFManager::instance()->registerLayouts(['renatio.dynamicpdf::pdf.layouts.missing']);
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.gone']);
-        $this->createTemplate(['code' => 'renatio.dynamicpdf::pdf.gone', 'is_custom' => false]);
+        PDFManager::instance()->registerLayouts(['quendistudio.dynamicpdf::pdf.layouts.missing']);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.gone']);
+        $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.gone', 'is_custom' => false]);
         actingAsPdfManager();
         $log = Log::spy();
 
-        $this->get(Backend::url('renatio/dynamicpdf/templates'))->assertOk();
-        $this->get(Backend::url('renatio/dynamicpdf/templates'))->assertOk();
-        $this->get(Backend::url('renatio/dynamicpdf/templates'))->assertOk();
+        $this->get(Backend::url('quendistudio/dynamicpdf/templates'))->assertOk();
+        $this->get(Backend::url('quendistudio/dynamicpdf/templates'))->assertOk();
+        $this->get(Backend::url('quendistudio/dynamicpdf/templates'))->assertOk();
 
         $log->shouldHaveReceived('error')->withArgs(fn (string $message): bool => str_contains($message, 'pdf.layouts.missing'))->once();
         $log->shouldHaveReceived('error')->withArgs(fn (string $message): bool => str_contains($message, 'pdf.gone'))->once();

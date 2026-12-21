@@ -1,7 +1,7 @@
 <?php
 
 use Dompdf\Dompdf;
-use Renatio\DynamicPDF\Classes\RemoteAssetPolicy;
+use Quendistudio\DynamicPDF\Classes\RemoteAssetPolicy;
 
 describe('RemoteAssetPolicy', function () {
     beforeEach(function () {

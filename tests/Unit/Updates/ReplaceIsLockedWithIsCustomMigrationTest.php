@@ -5,7 +5,8 @@ use Illuminate\Support\Facades\Schema;
 
 describe('replace_is_locked_with_is_custom_on_layouts', function () {
     beforeEach(function () {
-        $this->migration = require plugins_path('renatio/dynamicpdf/updates/20261012_0001_replace_is_locked_with_is_custom_on_layouts.php');
+        useLegacyDynamicPdfTables();
+        $this->migration = dynamicPdfUpdate('20261012_0001_replace_is_locked_with_is_custom_on_layouts.php');
         $this->migration->down();
 
         $this->flags = fn (string $column): array => DB::table('renatio_dynamicpdf_pdf_layouts')
@@ -13,6 +14,8 @@ describe('replace_is_locked_with_is_custom_on_layouts', function () {
             ->map(fn (mixed $value): bool => (bool) $value)
             ->all();
     });
+
+    afterEach(fn () => applyQuendistudioDynamicPdfSchema());
 
     it('turns is_locked into the inverse is_custom and back', function () {
         foreach (['acme::locked' => true, 'acme::edited' => false] as $code => $locked) {

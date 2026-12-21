@@ -8,7 +8,7 @@ Plugin requires October build 300+.
 
 ## Upgrading To 2.0.0
 
-`PDFTemplate::render()` method was removed. Please switch to `Renatio\DynamicPDF\Classes\PDF` facade.
+`PDFTemplate::render()` method was removed. Please switch to `Quendistudio\DynamicPDF\Classes\PDF` facade.
 
 ## Upgrading To 2.1.0
 
@@ -74,12 +74,11 @@ always on.
 
 ## Upgrading To 9.0.0
 
-**Security release.** Requires PHP 8.2 and October CMS 4.4; older sites stay on 8.0.3. Run `php artisan october:migrate`.
+**Security release.** This Winter fork requires PHP 8.1 and Winter CMS 1.2. Run `php artisan winter:up`.
 
-- Templates render in a Twig sandbox and receive plain arrays instead of models: eager-load relations or pass arrays.
-  `config()`, `env()`, `{% cache %}` and similar calls are rejected. `DYNAMICPDF_SANDBOX=false` turns the sandbox off.
-  A model method or lazy relation renders as empty without an error, so compare your PDFs after upgrading; from 9.0.1
-  each one is logged as a warning.
+- Templates render in a Twig sandbox. This Winter fork keeps live models so existing templates can call accessors,
+  methods and relations. `config()`, `env()`, `{% cache %}` and similar calls are rejected.
+  `DYNAMICPDF_SANDBOX=false` turns the sandbox off.
 - Replace `<script type="text/php">` page numbers with the layout's *Page numbers* option or `->pageNumbers()`.
 - The PDF preview loads remote files only from the application host and `allowed_remote_hosts`; use `|pdfasset` for
   local files.
@@ -89,7 +88,7 @@ always on.
   `is_locked` must read `is_custom`, which holds the opposite value. `dynamicpdf:check` lists the customized ones
   that match their view apart from whitespace.
 - A registered code without a database row renders from its view instead of throwing `ModelNotFoundException`, and
-  `byCode()` returns an unsaved model. Run `dynamicpdf:sync` after `october:migrate` if your code writes to template
+  `byCode()` returns an unsaved model. Run `dynamicpdf:sync` after `winter:up` if your code writes to template
   rows, and pick another layout with `loadTemplate($code, $data, null, $layoutCode)` instead of saving `layout_id`.
 - Permissions are granular. Existing roles keep their access; narrow it under *Settings → Administrators*.
 - `dynamicpdf:sync` no longer deletes templates whose view is gone; use `--prune`.
@@ -100,3 +99,9 @@ always on.
 
 `allowSelfSignedCertificates()` and `DYNAMICPDF_ALLOW_SELF_SIGNED` are ignored in production again, as in 8.x;
 9.0.0 turned off certificate verification there too.
+
+## Upgrading To 9.0.2
+
+Run `php artisan winter:up`. Database tables, demo template codes, stored plugin asset paths and the dynamicpdf
+export file format now use Quendistudio names throughout. Export files that still declare the previous format
+string are rejected on import.

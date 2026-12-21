@@ -1,11 +1,11 @@
 <?php
 
-namespace Renatio\DynamicPDF\Console;
+namespace Quendistudio\DynamicPDF\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use JsonException;
-use Renatio\DynamicPDF\Classes\ImportTemplates;
+use Quendistudio\DynamicPDF\Classes\ImportTemplates;
 use Throwable;
 
 class Import extends Command

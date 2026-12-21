@@ -1,10 +1,9 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Cms\Classes\Theme;
 use Exception;
-use System\Facades\System;
 use Twig\Environment;
 use Twig\Error\Error as TwigError;
 use Twig\Error\SyntaxError;
@@ -12,7 +11,7 @@ use Twig\Source;
 
 class TwigRenderer
 {
-    protected const SYSTEM_ENVIRONMENT = 'renatio.dynamicpdf.twig.sandboxed';
+    protected const SYSTEM_ENVIRONMENT = 'quendistudio.dynamicpdf.twig.sandboxed';
 
     protected ?Environment $environment = null;
 
@@ -35,7 +34,7 @@ class TwigRenderer
 
         if ((new TwigSandbox)->enabled()) {
             SandboxWarnings::instance()->start($name);
-            $data = (new TwigData)->convert($data);
+            // ponytail: keep live models; converting Dispose invoice graphs exhausts time and memory.
         }
 
         try {
@@ -66,7 +65,7 @@ class TwigRenderer
                 return '';
             });
         } catch (SyntaxError $e) {
-            if ($this->controller !== null || ! System::hasModule('Cms') || ! preg_match('/^Unknown ".+" (filter|function|test|tag)\./', $e->getRawMessage())) {
+            if ($this->controller !== null || ! class_exists(Theme::class) || ! preg_match('/^Unknown ".+" (filter|function|test|tag)\./', $e->getRawMessage())) {
                 throw $e;
             }
         }
@@ -129,7 +128,7 @@ class TwigRenderer
 
     protected function activeTheme(): ?Theme
     {
-        if (! System::hasModule('Cms')) {
+        if (! class_exists(Theme::class)) {
             return null;
         }
 

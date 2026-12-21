@@ -3,7 +3,7 @@
 use Backend\Facades\Backend;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
-use Renatio\DynamicPDF\Classes\Events;
+use Quendistudio\DynamicPDF\Classes\Events;
 
 /**
  * @param  TestResponse<\Illuminate\Http\Response>  $response
@@ -114,7 +114,7 @@ describe('Preview of unsaved changes', function () {
         });
         $model = $definition === 'templates' ? 'Template' : 'Layout';
 
-        $response = $this->post(Backend::url("renatio/dynamicpdf/{$definition}/{$action}/{$record->id}"), [$model => ['content_html' => '<p>{{ 7 * 7 }}</p>'], 'mode' => 'html'], [
+        $response = $this->post(Backend::url("quendistudio/dynamicpdf/{$definition}/{$action}/{$record->id}"), [$model => ['content_html' => '<p>{{ 7 * 7 }}</p>'], 'mode' => 'html'], [
             'X-AJAX-HANDLER' => 'onPreviewUnsaved',
             'X-Requested-With' => 'XMLHttpRequest',
         ]);
@@ -126,7 +126,7 @@ describe('Preview of unsaved changes', function () {
     it('previews a template that is being created', function () {
         actingAsPdfManager();
 
-        $response = $this->post(Backend::url('renatio/dynamicpdf/templates/create'), ['Template' => ['title' => 'New', 'content_html' => '<p>Brand new</p>'], 'mode' => 'html'], [
+        $response = $this->post(Backend::url('quendistudio/dynamicpdf/templates/create'), ['Template' => ['title' => 'New', 'content_html' => '<p>Brand new</p>'], 'mode' => 'html'], [
             'X-AJAX-HANDLER' => 'onPreviewUnsaved',
             'X-Requested-With' => 'XMLHttpRequest',
         ])->assertOk();

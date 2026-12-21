@@ -14,7 +14,7 @@
     <p>
         <a href="<?= e($this->listUrl()) ?>"
            class="btn btn-default"
-           data-control="dynamicpdf-close-tab">
+           data-dynamicpdf-close-tab>
             <?= e($this->listLabel('return')) ?>
         </a>
     </p>

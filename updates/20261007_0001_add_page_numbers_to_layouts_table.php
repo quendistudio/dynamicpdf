@@ -1,10 +1,9 @@
-<?php
+<?php namespace Quendistudio\DynamicPDF\Updates;
 
-use Illuminate\Support\Facades\Schema;
-use October\Rain\Database\Schema\Blueprint;
-use October\Rain\Database\Updates\Migration;
+use Schema;
+use Winter\Storm\Database\Updates\Migration;
 
-return new class extends Migration
+class AddPageNumbersToLayoutsTable extends Migration
 {
     protected const COLUMNS = ['page_numbers', 'page_numbers_text', 'page_numbers_size', 'page_numbers_color', 'page_numbers_font', 'page_numbers_margin'];
 
@@ -14,7 +13,7 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('renatio_dynamicpdf_pdf_layouts', function (Blueprint $table) {
+        Schema::table('renatio_dynamicpdf_pdf_layouts', function ($table) {
             $table->string('page_numbers')->nullable();
             $table->string('page_numbers_text')->nullable();
             $table->float('page_numbers_size')->nullable();
@@ -30,8 +29,8 @@ return new class extends Migration
             return;
         }
 
-        Schema::table('renatio_dynamicpdf_pdf_layouts', function (Blueprint $table) {
+        Schema::table('renatio_dynamicpdf_pdf_layouts', function ($table) {
             $table->dropColumn(self::COLUMNS);
         });
     }
-};
+}

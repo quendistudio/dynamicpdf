@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use October\Rain\Support\Traits\Singleton;
 use System\Classes\PluginBase;

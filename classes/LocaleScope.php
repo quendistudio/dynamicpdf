@@ -1,10 +1,9 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
-use System\Classes\SiteManager;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 
 class LocaleScope
 {
@@ -48,7 +47,7 @@ class LocaleScope
             return;
         }
 
-        foreach (SiteManager::instance()->getLocaleKeyChain($this->locale) as $localeKey) {
+        foreach (self::localeKeyChain($this->locale) as $localeKey) {
             if ($model->hasTranslations($localeKey)) {
                 $model->setLocale($localeKey);
 
@@ -57,5 +56,21 @@ class LocaleScope
         }
 
         $model->setLocale($this->locale);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function localeKeyChain(string $locale): array
+    {
+        $keys = [$locale];
+
+        if (str_contains($locale, '-')) {
+            $keys[] = explode('-', $locale, 2)[0];
+        } elseif (str_contains($locale, '_')) {
+            $keys[] = explode('_', $locale, 2)[0];
+        }
+
+        return array_values(array_unique($keys));
     }
 }

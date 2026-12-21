@@ -1,11 +1,10 @@
-<?php
+<?php namespace Quendistudio\DynamicPDF\Updates;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-use October\Rain\Database\Schema\Blueprint;
-use October\Rain\Database\Updates\Migration;
+use Db;
+use Schema;
+use Winter\Storm\Database\Updates\Migration;
 
-return new class extends Migration
+class ReplaceIsLockedWithIsCustomOnLayouts extends Migration
 {
     protected const LAYOUTS = 'renatio_dynamicpdf_pdf_layouts';
 
@@ -22,7 +21,7 @@ return new class extends Migration
     protected function invertColumn(string $from, string $to): void
     {
         if (! Schema::hasColumn(self::LAYOUTS, $to)) {
-            Schema::table(self::LAYOUTS, function (Blueprint $table) use ($to) {
+            Schema::table(self::LAYOUTS, function ($table) use ($to) {
                 $table->boolean($to)->default(false);
             });
         }
@@ -31,11 +30,11 @@ return new class extends Migration
             return;
         }
 
-        DB::table(self::LAYOUTS)->where($from, true)->update([$to => false]);
-        DB::table(self::LAYOUTS)->where($from, false)->update([$to => true]);
+        Db::table(self::LAYOUTS)->where($from, true)->update([$to => false]);
+        Db::table(self::LAYOUTS)->where($from, false)->update([$to => true]);
 
-        Schema::table(self::LAYOUTS, function (Blueprint $table) use ($from) {
+        Schema::table(self::LAYOUTS, function ($table) use ($from) {
             $table->dropColumn($from);
         });
     }
-};
+}

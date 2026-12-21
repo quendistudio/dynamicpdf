@@ -1,8 +1,8 @@
 <?php
 
-namespace Renatio\DynamicPDF\Traits;
+namespace Quendistudio\DynamicPDF\Traits;
 
-use Renatio\DynamicPDF\Classes\TwigRenderer;
+use Quendistudio\DynamicPDF\Classes\TwigRenderer;
 use Twig\Error\Error as TwigError;
 
 /**
@@ -37,7 +37,7 @@ trait ValidatesContent
         try {
             (new TwigRenderer)->checkSyntax($this->content_html, (string) $this->code);
         } catch (TwigError $e) {
-            return ['content_html' => trans('renatio.dynamicpdf::lang.templates.twig_invalid', [
+            return ['content_html' => trans('quendistudio.dynamicpdf::lang.templates.twig_invalid', [
                 'line' => $e->getTemplateLine(),
                 'message' => $e->getRawMessage(),
             ])];

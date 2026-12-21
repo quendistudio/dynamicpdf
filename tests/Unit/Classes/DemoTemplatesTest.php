@@ -1,28 +1,28 @@
 <?php
 
 use Endroid\QrCode\QrCode;
-use Renatio\DynamicPDF\Classes\PDF;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\PDF;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Models\Template;
 
 describe('Demo templates', function () {
     beforeEach(function () {
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice', 'renatio.dynamicpdf::pdf.header_and_footer']);
-        PDFManager::instance()->registerLayouts(['renatio.dynamicpdf::pdf.layouts.default', 'renatio.dynamicpdf::pdf.layouts.header_and_footer']);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice', 'quendistudio.dynamicpdf::pdf.header_and_footer']);
+        PDFManager::instance()->registerLayouts(['quendistudio.dynamicpdf::pdf.layouts.default', 'quendistudio.dynamicpdf::pdf.layouts.header_and_footer']);
         $GLOBALS['_dompdf_warnings'] = [];
     });
 
     it('renders the header and footer demo on the two pages its single page break asks for', function () {
-        $pdf = PDF::loadTemplate('renatio.dynamicpdf::pdf.header_and_footer');
+        $pdf = PDF::loadTemplate('quendistudio.dynamicpdf::pdf.header_and_footer');
         $pdf->render();
 
         expect($pdf->getDomPDF()->getCanvas()->get_page_count())->toBe(2);
     });
 
     it('shows a QR code on the invoice only when its package is installed, still on one page', function () {
-        $html = PDF::parseTemplate(Template::byCode('renatio.dynamicpdf::pdf.invoice'));
+        $html = PDF::parseTemplate(Template::byCode('quendistudio.dynamicpdf::pdf.invoice'));
 
-        $pdf = PDF::loadTemplate('renatio.dynamicpdf::pdf.invoice');
+        $pdf = PDF::loadTemplate('quendistudio.dynamicpdf::pdf.invoice');
         $pdf->render();
 
         expect(str_contains($html, 'src="data:image/'))->toBe(class_exists(QrCode::class))
@@ -39,5 +39,5 @@ describe('Demo templates', function () {
         $dompdfWarnings = preg_grep('/CSS|Error loading|Permission denied|remote file/', $GLOBALS['_dompdf_warnings']);
 
         expect($dompdfWarnings)->toBeEmpty();
-    })->with(['renatio.dynamicpdf::pdf.invoice', 'renatio.dynamicpdf::pdf.header_and_footer']);
+    })->with(['quendistudio.dynamicpdf::pdf.invoice', 'quendistudio.dynamicpdf::pdf.header_and_footer']);
 });

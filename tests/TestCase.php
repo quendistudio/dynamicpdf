@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Tests;
+namespace Quendistudio\DynamicPDF\Tests;
 
 use Backend\Facades\Backend;
 use Closure;
@@ -16,9 +16,9 @@ use LogicException;
 use Monolog\Handler\NullHandler;
 use October\Rain\Exception\ValidationException;
 use October\Rain\Foundation\Application;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 use System\Classes\SiteManager;
 use System\Models\SiteDefinition;
 
@@ -107,7 +107,7 @@ abstract class TestCase extends OctoberPestTestCase
      */
     public function saveTemplateForm(?int $id, array $fields): TestResponse
     {
-        $path = $id === null ? 'renatio/dynamicpdf/templates/create' : 'renatio/dynamicpdf/templates/update/' . $id;
+        $path = $id === null ? 'quendistudio/dynamicpdf/templates/create' : 'quendistudio/dynamicpdf/templates/update/' . $id;
 
         return $this->post(Backend::url($path), ['Template' => $fields], [
             'X-AJAX-HANDLER' => 'onSave',
@@ -121,7 +121,7 @@ abstract class TestCase extends OctoberPestTestCase
      */
     public function saveLayoutForm(int $id, array $fields): TestResponse
     {
-        return $this->post(Backend::url('renatio/dynamicpdf/layouts/update/' . $id), ['Layout' => $fields], [
+        return $this->post(Backend::url('quendistudio/dynamicpdf/layouts/update/' . $id), ['Layout' => $fields], [
             'X-AJAX-HANDLER' => 'onSave',
             'X-Requested-With' => 'XMLHttpRequest',
         ]);
@@ -146,7 +146,7 @@ abstract class TestCase extends OctoberPestTestCase
     {
         $model = $definition === 'templates' ? 'Template' : 'Layout';
 
-        return $this->post(Backend::url("renatio/dynamicpdf/{$definition}/update/{$id}"), [$model => $fields, 'mode' => $mode], [
+        return $this->post(Backend::url("quendistudio/dynamicpdf/{$definition}/update/{$id}"), [$model => $fields, 'mode' => $mode], [
             'X-AJAX-HANDLER' => 'onPreviewUnsaved',
             'X-Requested-With' => 'XMLHttpRequest',
         ]);
@@ -158,7 +158,7 @@ abstract class TestCase extends OctoberPestTestCase
      */
     public function listAction(string $handler, array $data): TestResponse
     {
-        return $this->post(Backend::url('renatio/dynamicpdf/templates'), $data, [
+        return $this->post(Backend::url('quendistudio/dynamicpdf/templates'), $data, [
             'X-AJAX-HANDLER' => $handler,
             'X-Requested-With' => 'XMLHttpRequest',
         ]);
@@ -166,7 +166,7 @@ abstract class TestCase extends OctoberPestTestCase
 
     public function enableTranslation(string $locale = 'de'): SiteDefinition
     {
-        config(['multisite.features.renatio_dynamicpdf_template' => true]);
+        config(['multisite.features.quendistudio_dynamicpdf_template' => true]);
 
         return $this->createSite($locale);
     }

@@ -1,10 +1,10 @@
 <?php
 
-namespace Renatio\DynamicPDF\Classes;
+namespace Quendistudio\DynamicPDF\Classes;
 
 use Illuminate\Support\Str;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 use stdClass;
 
 /**
@@ -71,9 +71,9 @@ class TemplateVariables
 
         return [
             'layout' => [
-                $this->entry('content_html', '{{ content_html|raw }}', trans('renatio.dynamicpdf::lang.variables.layout_content')),
-                $this->entry('css', '{{ css|raw }}', trans('renatio.dynamicpdf::lang.variables.layout_css')),
-                $this->entry('background_img', '{{ background_img }}', trans('renatio.dynamicpdf::lang.variables.layout_background')),
+                $this->entry('content_html', '{{ content_html|raw }}', trans('quendistudio.dynamicpdf::lang.variables.layout_content')),
+                $this->entry('css', '{{ css|raw }}', trans('quendistudio.dynamicpdf::lang.variables.layout_css')),
+                $this->entry('background_img', '{{ background_img }}', trans('quendistudio.dynamicpdf::lang.variables.layout_background')),
             ],
             'globals' => $this->globalEntries($globals),
             'helpers' => $this->helperEntries(),
@@ -118,7 +118,7 @@ class TemplateVariables
             $this->walk($this->toJsonShape($value), (string) $name, $this->access('', $name), [], $entries);
         }
 
-        $entries[] = $this->entry('locale', '{{ locale }}', trans('renatio.dynamicpdf::lang.variables.locale'));
+        $entries[] = $this->entry('locale', '{{ locale }}', trans('quendistudio.dynamicpdf::lang.variables.locale'));
 
         return $entries;
     }
@@ -145,7 +145,7 @@ class TemplateVariables
         $entries = [];
 
         foreach (self::HELPERS as $label => [$langKey, $snippet]) {
-            $entries[] = $this->entry($label, $snippet, trans("renatio.dynamicpdf::lang.variables.helper.{$langKey}"));
+            $entries[] = $this->entry($label, $snippet, trans("quendistudio.dynamicpdf::lang.variables.helper.{$langKey}"));
         }
 
         return $entries;

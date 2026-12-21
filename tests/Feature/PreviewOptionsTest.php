@@ -2,10 +2,10 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Facade;
-use Renatio\DynamicPDF\Controllers\Layouts;
-use Renatio\DynamicPDF\Controllers\Templates;
+use Quendistudio\DynamicPDF\Controllers\Layouts;
+use Quendistudio\DynamicPDF\Controllers\Templates;
 
-function captureWrapper(): \Renatio\DynamicPDF\Classes\PDFWrapper
+function captureWrapper(): \Quendistudio\DynamicPDF\Classes\PDFWrapper
 {
     $wrapper = app('dynamicpdf');
     app()->instance('dynamicpdf', $wrapper);
@@ -111,7 +111,7 @@ describe('Backend preview', function () {
 
         expect($options->validateLocalUri(base_path('composer.json'))[1])->toContain('Permission denied')
             ->and($options->validateLocalUri(storage_path('logs'))[1])->toContain('Permission denied')
-            ->and($options->validateLocalUri(plugins_path('renatio/dynamicpdf/assets/img/october.png')))->toBe([true, null])
+            ->and($options->validateLocalUri(plugins_path('quendistudio/dynamicpdf/assets/img/october.png')))->toBe([true, null])
             ->and(array_map('realpath', $options->getChroot()))->not->toContain(realpath(base_path()));
     });
 

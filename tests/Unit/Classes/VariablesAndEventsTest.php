@@ -1,11 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Event;
-use Renatio\DynamicPDF\Classes\Events;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\PDFWrapper;
-use Renatio\DynamicPDF\Models\Template;
-use Renatio\DynamicPDF\Plugin;
+use Quendistudio\DynamicPDF\Classes\Events;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\PDFWrapper;
+use Quendistudio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Plugin;
 use System\Classes\PluginBase;
 use System\Classes\PluginManager;
 use System\Models\Parameter;
@@ -94,7 +94,7 @@ describe('Global variables and events', function () {
         PDFManager::instance()->registerVariables(['company' => 'Acme']);
 
         expect(PDFManager::instance()->listRegisteredVariables())->toHaveKey('company')
-            ->and(PDFManager::instance()->listRegisteredTemplates())->toHaveKey('renatio.dynamicpdf::pdf.invoice');
+            ->and(PDFManager::instance()->listRegisteredTemplates())->toHaveKey('quendistudio.dynamicpdf::pdf.invoice');
     });
 
     it('still loads plugin registrations through the pre-9.0 method name', function () {
@@ -102,7 +102,7 @@ describe('Global variables and events', function () {
         PDFManager::instance()->loadRegisteredTemplates();
         Parameter::set(Plugin::DEMO_PARAMETER, 0);
 
-        expect(PDFManager::instance()->listRegisteredTemplates())->toHaveKey('renatio.dynamicpdf::pdf.invoice');
+        expect(PDFManager::instance()->listRegisteredTemplates())->toHaveKey('quendistudio.dynamicpdf::pdf.invoice');
     });
 
     it('ignores reserved names coming from variables and listeners', function () {

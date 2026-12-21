@@ -1,10 +1,10 @@
-list: $/renatio/dynamicpdf/models/template/columns.yaml
+list: $/quendistudio/dynamicpdf/models/template/columns.yaml
 
-modelClass: Renatio\DynamicPDF\Models\Template
+modelClass: Quendistudio\DynamicPDF\Models\Template
 
-title: renatio.dynamicpdf::lang.templates.label
+title: quendistudio.dynamicpdf::lang.templates.label
 
-recordUrl: renatio/dynamicpdf/templates/update/:id
+recordUrl: quendistudio/dynamicpdf/templates/update/:id
 
 noRecordsMessage: backend::lang.list.no_records
 

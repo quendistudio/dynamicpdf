@@ -1,12 +1,12 @@
-<div class="modal-header" data-popup-size="giant">
-    <h4 class="modal-title"><?= e(trans('renatio.dynamicpdf::lang.revisions.changes_title', ['date' => $revision->createdAtLabel(), 'author' => $revision->user_name ?: '-'])) ?></h4>
-    <button type="button" class="btn-close" data-dismiss="popup"></button>
+<div class="modal-header">
+    <button type="button" class="close" data-dismiss="popup" aria-hidden="true">&times;</button>
+    <h4 class="modal-title"><?= e(trans('quendistudio.dynamicpdf::lang.revisions.changes_title', ['date' => $revision->createdAtLabel(), 'author' => $revision->user_name ?: '-'])) ?></h4>
 </div>
-<div class="modal-body pb-4">
+<div class="modal-body">
     <?php if ($isOldest): ?>
-        <p class="text-muted mb-0"><?= e(trans('renatio.dynamicpdf::lang.revisions.no_older')) ?></p>
+        <p class="text-muted mb-0"><?= e(trans('quendistudio.dynamicpdf::lang.revisions.no_older')) ?></p>
     <?php elseif (! $changes): ?>
-        <p class="text-muted mb-0"><?= e(trans('renatio.dynamicpdf::lang.revisions.no_changes')) ?></p>
+        <p class="text-muted mb-0"><?= e(trans('quendistudio.dynamicpdf::lang.revisions.no_changes')) ?></p>
     <?php endif ?>
     <?php foreach ($changes as $change): ?>
         <section class="dynamicpdf-diff">
@@ -32,7 +32,7 @@
     <?php endforeach ?>
 </div>
 <div class="modal-footer">
-    <button type="button" class="btn btn-secondary" data-dismiss="popup">
+    <button type="button" class="btn btn-default" data-dismiss="popup">
         <?= e(trans('backend::lang.form.close')) ?>
     </button>
 </div>

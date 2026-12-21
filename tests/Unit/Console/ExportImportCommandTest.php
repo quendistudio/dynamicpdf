@@ -3,9 +3,9 @@
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File as Filesystem;
 use Illuminate\Support\Facades\Storage;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 use System\Models\File;
 
 describe('dynamicpdf:export and dynamicpdf:import', function () {
@@ -114,7 +114,7 @@ describe('dynamicpdf:export and dynamicpdf:import', function () {
         Filesystem::put($this->path, json_encode(['format' => 'something-else', 'templates' => []], JSON_THROW_ON_ERROR));
 
         expect(($this->import)())->toBe(1)
-            ->and(Artisan::output())->toContain('not a Renatio.DynamicPDF export');
+            ->and(Artisan::output())->toContain('not a Quendistudio.DynamicPDF export');
     });
 
     it('imports a record whose view the target does not register as customized, so the sync keeps it', function () {

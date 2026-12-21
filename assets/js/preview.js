@@ -1,34 +1,38 @@
-oc.registerControl('dynamicpdf-pdf-preview', class extends oc.ControlBase {
-    async connect() {
-        const blob = await (await fetch('data:application/pdf;base64,' + this.element.dataset.pdf)).blob();
++function ($) {
+    'use strict';
 
-        this.url = URL.createObjectURL(blob);
-        this.element.src = this.url;
+    function mountPdfPreview(root) {
+        $(root).find('[data-dynamicpdf-pdf-preview]').each(function () {
+            var iframe = this;
+            if (iframe.dataset.mounted === '1' || !iframe.dataset.pdf) {
+                return;
+            }
+
+            iframe.dataset.mounted = '1';
+            fetch('data:application/pdf;base64,' + iframe.dataset.pdf)
+                .then(function (response) { return response.blob(); })
+                .then(function (blob) {
+                    iframe.src = URL.createObjectURL(blob);
+                });
+        });
     }
 
-    disconnect() {
-        if (this.url) {
-            URL.revokeObjectURL(this.url);
-        }
-    }
-});
+    $(document).on('ajaxAlways shown.bs.modal', function () {
+        mountPdfPreview(document);
+    });
 
-oc.registerControl('dynamicpdf-close-tab', class extends oc.ControlBase {
-    connect() {
-        this.listen('click', this.onClick);
-    }
-
-    onClick(event) {
+    $(document).on('click', '[data-dynamicpdf-close-tab]', function (event) {
         if (!window.opener) {
             return;
         }
 
         event.preventDefault();
         window.close();
-        setTimeout(() => {
-            if (!window.closed) {
-                window.location.href = this.element.href;
+        var href = this.href;
+        setTimeout(function () {
+            if (!window.closed && href) {
+                window.location.href = href;
             }
         }, 200);
-    }
-});
+    });
+}(window.jQuery);

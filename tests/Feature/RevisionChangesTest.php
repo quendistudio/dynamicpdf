@@ -4,15 +4,15 @@ use Backend\Facades\Backend;
 use Illuminate\Http\Response;
 use Illuminate\Testing\TestResponse;
 use October\Rain\Exception\ForbiddenException;
-use Renatio\DynamicPDF\Models\Revision;
-use Renatio\DynamicPDF\Tests\TestCase;
+use Quendistudio\DynamicPDF\Models\Revision;
+use Quendistudio\DynamicPDF\Tests\TestCase;
 
 /**
  * @return TestResponse<Response>
  */
 function revisionChanges(TestCase $test, int $templateId, mixed $revision): TestResponse
 {
-    return $test->post(Backend::url('renatio/dynamicpdf/templates/update/' . $templateId), ['revision' => $revision], [
+    return $test->post(Backend::url('quendistudio/dynamicpdf/templates/update/' . $templateId), ['revision' => $revision], [
         'X-AJAX-HANDLER' => 'onRevisionChanges',
         'X-Requested-With' => 'XMLHttpRequest',
     ]);

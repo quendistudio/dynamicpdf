@@ -19,7 +19,7 @@
 
     <div class="form-buttons">
         <a class="btn btn-default"
-           data-control="dynamicpdf-close-tab"
+           data-dynamicpdf-close-tab
            href="<?= e($this->formCheckPermission('modelUpdate') ? $this->actionUrl('update', $formModel->id) : $this->listUrl()) ?>">
             <?= e(trans('backend::lang.form.close')) ?>
         </a>
@@ -29,7 +29,7 @@
     <p>
         <a href="<?= e($this->listUrl()) ?>"
            class="btn btn-default"
-           data-control="dynamicpdf-close-tab">
+           data-dynamicpdf-close-tab>
             <?= e($this->listLabel('return')) ?>
         </a>
     </p>

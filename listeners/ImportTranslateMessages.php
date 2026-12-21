@@ -1,10 +1,10 @@
 <?php
 
-namespace Renatio\DynamicPDF\Listeners;
+namespace Quendistudio\DynamicPDF\Listeners;
 
 use RainLab\Translate\Classes\ThemeScanner;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
 
 class ImportTranslateMessages
 {

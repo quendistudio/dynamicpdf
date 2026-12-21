@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF;
+namespace Quendistudio\DynamicPDF;
 
 use ArrayObject;
 use Backend\Facades\Backend;
@@ -8,28 +8,28 @@ use Barryvdh\DomPDF\ServiceProvider;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Lang;
-use Renatio\DynamicPDF\Classes\Codes;
-use Renatio\DynamicPDF\Classes\PDFAsset;
-use Renatio\DynamicPDF\Classes\PDFWrapper;
-use Renatio\DynamicPDF\Console\Check;
-use Renatio\DynamicPDF\Console\Demo;
-use Renatio\DynamicPDF\Console\Export;
-use Renatio\DynamicPDF\Console\Import;
-use Renatio\DynamicPDF\Console\Render;
-use Renatio\DynamicPDF\Console\Sync;
-use Renatio\DynamicPDF\Listeners\ImportTranslateMessages;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\Codes;
+use Quendistudio\DynamicPDF\Classes\PDFAsset;
+use Quendistudio\DynamicPDF\Classes\PDFWrapper;
+use Quendistudio\DynamicPDF\Console\Check;
+use Quendistudio\DynamicPDF\Console\Demo;
+use Quendistudio\DynamicPDF\Console\Export;
+use Quendistudio\DynamicPDF\Console\Import;
+use Quendistudio\DynamicPDF\Console\Render;
+use Quendistudio\DynamicPDF\Console\Sync;
+use Quendistudio\DynamicPDF\Listeners\ImportTranslateMessages;
+use Quendistudio\DynamicPDF\Models\Template;
 use System\Classes\PluginBase;
 use System\Classes\PluginManager;
 use System\Models\Parameter;
 
 class Plugin extends PluginBase
 {
-    public const DEMO_PARAMETER = 'renatio::dynamicpdf.demo';
+    public const DEMO_PARAMETER = 'quendistudio::dynamicpdf.demo';
 
-    public const DEMO_TEMPLATES = ['renatio.dynamicpdf::pdf.invoice', 'renatio.dynamicpdf::pdf.header_and_footer'];
+    public const DEMO_TEMPLATES = ['quendistudio.dynamicpdf::pdf.invoice', 'quendistudio.dynamicpdf::pdf.header_and_footer'];
 
-    public const DEMO_LAYOUTS = ['renatio.dynamicpdf::pdf.layouts.default', 'renatio.dynamicpdf::pdf.layouts.header_and_footer'];
+    public const DEMO_LAYOUTS = ['quendistudio.dynamicpdf::pdf.layouts.default', 'quendistudio.dynamicpdf::pdf.layouts.header_and_footer'];
 
     /**
      * @return array<string, string>
@@ -37,16 +37,19 @@ class Plugin extends PluginBase
     public function pluginDetails(): array
     {
         return [
-            'name' => 'renatio.dynamicpdf::lang.plugin.name',
-            'description' => 'renatio.dynamicpdf::lang.plugin.description',
-            'author' => 'Renatio',
+            'name' => 'quendistudio.dynamicpdf::lang.plugin.name',
+            'description' => 'quendistudio.dynamicpdf::lang.plugin.description',
+            'author' => 'Quendistudio',
             'icon' => 'octo-icon-file-pdf-o',
-            'homepage' => 'https://octobercms.com/plugin/renatio-dynamicpdf',
+            'homepage' => 'https://github.com/quendistudio/dynamicpdf',
+            'replaces' => ['Renatio.DynamicPDF' => '<= 9.0.1'],
         ];
     }
 
     public function register(): void
     {
+        $this->mergeConfigFrom(__DIR__ . '/config/config.php', 'quendistudio.dynamicpdf');
+
         $this->app->register(ServiceProvider::class);
 
         $this->app->bind('dynamicpdf', fn (Application $app): PDFWrapper => new PDFWrapper(
@@ -80,48 +83,48 @@ class Plugin extends PluginBase
      */
     public function registerPermissions(): array
     {
-        $tab = 'renatio.dynamicpdf::lang.permissions.tab';
+        $tab = 'quendistudio.dynamicpdf::lang.permissions.tab';
 
         return [
-            'renatio.dynamicpdf.manage_templates' => [
-                'label' => 'renatio.dynamicpdf::lang.permissions.manage_templates',
+            'quendistudio.dynamicpdf.manage_templates' => [
+                'label' => 'quendistudio.dynamicpdf::lang.permissions.manage_templates',
                 'tab' => $tab,
             ],
-            'renatio.dynamicpdf.manage_templates.create' => [
-                'label' => 'renatio.dynamicpdf::lang.permissions.create_templates',
+            'quendistudio.dynamicpdf.manage_templates.create' => [
+                'label' => 'quendistudio.dynamicpdf::lang.permissions.create_templates',
                 'tab' => $tab,
             ],
-            'renatio.dynamicpdf.manage_templates.update' => [
-                'label' => 'renatio.dynamicpdf::lang.permissions.update_templates',
+            'quendistudio.dynamicpdf.manage_templates.update' => [
+                'label' => 'quendistudio.dynamicpdf::lang.permissions.update_templates',
                 'tab' => $tab,
             ],
-            'renatio.dynamicpdf.manage_templates.delete' => [
-                'label' => 'renatio.dynamicpdf::lang.permissions.delete_templates',
+            'quendistudio.dynamicpdf.manage_templates.delete' => [
+                'label' => 'quendistudio.dynamicpdf::lang.permissions.delete_templates',
                 'tab' => $tab,
             ],
-            'renatio.dynamicpdf.manage_templates.preview' => [
-                'label' => 'renatio.dynamicpdf::lang.permissions.preview_templates',
+            'quendistudio.dynamicpdf.manage_templates.preview' => [
+                'label' => 'quendistudio.dynamicpdf::lang.permissions.preview_templates',
                 'tab' => $tab,
             ],
-            'renatio.dynamicpdf.manage_layouts' => [
-                'label' => 'renatio.dynamicpdf::lang.permissions.manage_layouts',
-                'comment' => 'renatio.dynamicpdf::lang.permissions.manage_layouts_comment',
+            'quendistudio.dynamicpdf.manage_layouts' => [
+                'label' => 'quendistudio.dynamicpdf::lang.permissions.manage_layouts',
+                'comment' => 'quendistudio.dynamicpdf::lang.permissions.manage_layouts_comment',
                 'tab' => $tab,
             ],
-            'renatio.dynamicpdf.manage_layouts.create' => [
-                'label' => 'renatio.dynamicpdf::lang.permissions.create_layouts',
+            'quendistudio.dynamicpdf.manage_layouts.create' => [
+                'label' => 'quendistudio.dynamicpdf::lang.permissions.create_layouts',
                 'tab' => $tab,
             ],
-            'renatio.dynamicpdf.manage_layouts.update' => [
-                'label' => 'renatio.dynamicpdf::lang.permissions.update_layouts',
+            'quendistudio.dynamicpdf.manage_layouts.update' => [
+                'label' => 'quendistudio.dynamicpdf::lang.permissions.update_layouts',
                 'tab' => $tab,
             ],
-            'renatio.dynamicpdf.manage_layouts.delete' => [
-                'label' => 'renatio.dynamicpdf::lang.permissions.delete_layouts',
+            'quendistudio.dynamicpdf.manage_layouts.delete' => [
+                'label' => 'quendistudio.dynamicpdf::lang.permissions.delete_layouts',
                 'tab' => $tab,
             ],
-            'renatio.dynamicpdf.manage_layouts.preview' => [
-                'label' => 'renatio.dynamicpdf::lang.permissions.preview_layouts',
+            'quendistudio.dynamicpdf.manage_layouts.preview' => [
+                'label' => 'quendistudio.dynamicpdf::lang.permissions.preview_layouts',
                 'tab' => $tab,
             ],
         ];
@@ -132,9 +135,10 @@ class Plugin extends PluginBase
      */
     public function registerMarkupTags(): array
     {
-        $filters = ['pdfasset' => [new PDFAsset, false]];
+        $filters = ['pdfasset' => [new PDFAsset, '__invoke']];
+        $plugins = PluginManager::instance();
 
-        if (! PluginManager::instance()->exists('RainLab.Translate')) {
+        if (! $plugins->exists('RainLab.Translate') && ! $plugins->exists('Winter.Translate')) {
             $filters['_'] = [Lang::class, 'get'];
             $filters['__'] = [Lang::class, 'choice'];
         }
@@ -159,12 +163,12 @@ class Plugin extends PluginBase
     {
         return [
             'templates' => [
-                'label' => 'renatio.dynamicpdf::lang.menu.label',
-                'category' => 'renatio.dynamicpdf::lang.menu.category',
+                'label' => 'quendistudio.dynamicpdf::lang.menu.label',
+                'category' => 'quendistudio.dynamicpdf::lang.menu.category',
                 'icon' => 'octo-icon-file-pdf-o',
-                'url' => Backend::url('renatio/dynamicpdf/templates'),
-                'description' => 'renatio.dynamicpdf::lang.menu.description',
-                'permissions' => ['renatio.dynamicpdf.manage_templates'],
+                'url' => Backend::url('quendistudio/dynamicpdf/templates'),
+                'description' => 'quendistudio.dynamicpdf::lang.menu.description',
+                'permissions' => ['quendistudio.dynamicpdf.manage_templates'],
             ],
         ];
     }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Renatio\DynamicPDF\Tests;
+namespace Quendistudio\DynamicPDF\Tests;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -12,10 +12,10 @@ use October\Tests\Concerns\PerformsMigrations;
 use October\Tests\Concerns\PerformsRegistrations;
 use PDO;
 use ReflectionClass;
-use Renatio\DynamicPDF\Classes\FailureLog;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\SandboxWarnings;
-use Renatio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Classes\FailureLog;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\SandboxWarnings;
+use Quendistudio\DynamicPDF\Models\Template;
 use System\Classes\SiteManager;
 use System\Models\Parameter;
 use TestCase;
@@ -210,6 +210,6 @@ abstract class OctoberPestTestCase extends TestCase
 
     protected function guessPluginCodeFromTest(): string
     {
-        return 'Renatio.DynamicPDF';
+        return 'Quendistudio.DynamicPDF';
     }
 }

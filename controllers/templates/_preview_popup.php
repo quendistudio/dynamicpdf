@@ -1,10 +1,10 @@
-<div class="modal-header" data-popup-size="giant">
+<div class="modal-header">
+    <button type="button" class="close" data-dismiss="popup" aria-hidden="true">&times;</button>
     <h4 class="modal-title"><?= e($title) ?></h4>
-    <button type="button" class="btn-close" data-dismiss="popup"></button>
 </div>
-<div class="modal-body pb-4">
+<div class="modal-body">
     <?php if ($pdf !== null): ?>
-        <iframe data-control="dynamicpdf-pdf-preview"
+        <iframe data-dynamicpdf-pdf-preview
                 data-pdf="<?= e($pdf) ?>"
                 title="<?= e($title) ?>"
                 style="display: block; width: 100%; height: 75vh; border: 1px solid #9098a2;"></iframe>
@@ -19,7 +19,7 @@
     <?php endif ?>
 </div>
 <div class="modal-footer">
-    <button type="button" class="btn btn-secondary" data-dismiss="popup">
+    <button type="button" class="btn btn-default" data-dismiss="popup">
         <?= e(trans('backend::lang.form.close')) ?>
     </button>
 </div>

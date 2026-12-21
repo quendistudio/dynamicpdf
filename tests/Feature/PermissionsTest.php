@@ -5,13 +5,13 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use October\Rain\Exception\ForbiddenException;
-use Renatio\DynamicPDF\Classes\PDFManager;
-use Renatio\DynamicPDF\Classes\SyncTemplates;
-use Renatio\DynamicPDF\Controllers\Layouts;
-use Renatio\DynamicPDF\Controllers\Templates;
-use Renatio\DynamicPDF\Models\Layout;
-use Renatio\DynamicPDF\Models\Template;
-use Renatio\DynamicPDF\Tests\TestCase;
+use Quendistudio\DynamicPDF\Classes\PDFManager;
+use Quendistudio\DynamicPDF\Classes\SyncTemplates;
+use Quendistudio\DynamicPDF\Controllers\Layouts;
+use Quendistudio\DynamicPDF\Controllers\Templates;
+use Quendistudio\DynamicPDF\Models\Layout;
+use Quendistudio\DynamicPDF\Models\Template;
+use Quendistudio\DynamicPDF\Tests\TestCase;
 
 describe('Permissions', function () {
     it('refuses the template preview without manage_templates', function () {
@@ -36,9 +36,9 @@ describe('Permissions', function () {
         $content = $controller->run('index', ['layouts'])->getContent();
 
         expect($controller->listConfig)->not->toHaveKey('layouts')
-            ->and($content)->toContain('renatio/dynamicpdf/templates/create')
-            ->and($content)->not->toContain('renatio/dynamicpdf/templates/index/layouts')
-            ->and($content)->not->toContain(trans('renatio.dynamicpdf::lang.templates.new_layout'));
+            ->and($content)->toContain('quendistudio/dynamicpdf/templates/create')
+            ->and($content)->not->toContain('quendistudio/dynamicpdf/templates/index/layouts')
+            ->and($content)->not->toContain(trans('quendistudio.dynamicpdf::lang.templates.new_layout'));
     });
 
     it('shows the layouts list with manage_layouts', function () {
@@ -47,8 +47,8 @@ describe('Permissions', function () {
 
         $content = (new Templates)->run('index', ['layouts'])->getContent();
 
-        expect($content)->toContain('renatio/dynamicpdf/templates/index/layouts')
-            ->and($content)->toContain(trans('renatio.dynamicpdf::lang.templates.new_layout'));
+        expect($content)->toContain('quendistudio/dynamicpdf/templates/index/layouts')
+            ->and($content)->toContain(trans('quendistudio.dynamicpdf::lang.templates.new_layout'));
     });
 
     it('serves the template preview with manage_templates', function () {
@@ -93,11 +93,11 @@ describe('Granular permissions', function () {
 
     it('refuses to reset a customised view-driven record from the list without the update permission', function (string $definition, array $permissions) {
         actingAsPdfUserWith($permissions);
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice']);
-        PDFManager::instance()->registerLayouts(['renatio.dynamicpdf::pdf.layouts.default']);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice']);
+        PDFManager::instance()->registerLayouts(['quendistudio.dynamicpdf::pdf.layouts.default']);
         $record = $definition === 'templates'
-            ? $this->createTemplate(['code' => 'renatio.dynamicpdf::pdf.invoice', 'content_html' => '<p>customised</p>', 'is_custom' => true])
-            : $this->createLayout(['code' => 'renatio.dynamicpdf::pdf.layouts.default', 'content_html' => '<p>customised</p>', 'is_custom' => true]);
+            ? $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.invoice', 'content_html' => '<p>customised</p>', 'is_custom' => true])
+            : $this->createLayout(['code' => 'quendistudio.dynamicpdf::pdf.layouts.default', 'content_html' => '<p>customised</p>', 'is_custom' => true]);
 
         $response = $this->listAction('onResetRecord', ['id' => $record->id, 'definition' => $definition]);
 
@@ -145,8 +145,8 @@ describe('Granular permissions', function () {
 
     it('hides the reset of a customised view-driven template without the update permission', function () {
         actingAsPdfUserWith(['manage_templates', 'manage_templates.delete']);
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice']);
-        $this->createTemplate(['code' => 'renatio.dynamicpdf::pdf.invoice', 'is_custom' => true]);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice']);
+        $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.invoice', 'is_custom' => true]);
 
         expect((new Templates)->run('index', ['templates'])->getContent())->not->toContain('onResetRecord')
             ->not->toContain('onDeleteRecord');
@@ -157,18 +157,18 @@ describe('Granular permissions', function () {
 
         $content = (new Templates)->run('index', ['templates'])->getContent();
 
-        expect($content)->not->toContain('renatio/dynamicpdf/templates/create');
+        expect($content)->not->toContain('quendistudio/dynamicpdf/templates/create');
     });
 });
 
 describe('Guarded controller actions', function () {
     beforeEach(function () {
-        PDFManager::instance()->registerTemplates(['renatio.dynamicpdf::pdf.invoice']);
-        PDFManager::instance()->registerLayouts(['renatio.dynamicpdf::pdf.layouts.default']);
+        PDFManager::instance()->registerTemplates(['quendistudio.dynamicpdf::pdf.invoice']);
+        PDFManager::instance()->registerLayouts(['quendistudio.dynamicpdf::pdf.layouts.default']);
 
         $this->records = [
-            ':template' => $this->createTemplate(['code' => 'renatio.dynamicpdf::pdf.invoice', 'title' => 'Edited', 'is_custom' => true])->id,
-            ':layout' => $this->createLayout(['code' => 'renatio.dynamicpdf::pdf.layouts.default', 'name' => 'Edited', 'is_custom' => true])->id,
+            ':template' => $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.invoice', 'title' => 'Edited', 'is_custom' => true])->id,
+            ':layout' => $this->createLayout(['code' => 'quendistudio.dynamicpdf::pdf.layouts.default', 'name' => 'Edited', 'is_custom' => true])->id,
             ':custom_template' => $this->createTemplate(['code' => 'acme::pdf.custom', 'is_custom' => true])->id,
             ':custom_layout' => $this->createLayout(['code' => 'acme::pdf.layouts.custom'])->id,
         ];
@@ -218,7 +218,7 @@ describe('Guarded controller actions', function () {
 
         $response = callGuardedAction($this, $path, 'onDelete');
 
-        expect($response->getContent())->toContain(trans('renatio.dynamicpdf::lang.templates.delete_view_refused'))
+        expect($response->getContent())->toContain(trans('quendistudio.dynamicpdf::lang.templates.delete_view_refused'))
             ->and(pdfRecordsSnapshot())->toEqual($before);
     })->with([
         'template' => 'templates/update/:template',
@@ -249,7 +249,7 @@ dataset('guarded actions', [
  */
 function callGuardedAction(TestCase $test, string $path, ?string $handler): TestResponse
 {
-    $url = Backend::url('renatio/dynamicpdf/' . strtr($path, $test->records));
+    $url = Backend::url('quendistudio/dynamicpdf/' . strtr($path, $test->records));
 
     if ($handler === null) {
         return $test->get($url);
@@ -269,8 +269,8 @@ function callGuardedAction(TestCase $test, string $path, ?string $handler): Test
 function pdfRecordsSnapshot(): array
 {
     return [
-        DB::table('renatio_dynamicpdf_pdf_templates')->orderBy('id')->get()->all(),
-        DB::table('renatio_dynamicpdf_pdf_layouts')->orderBy('id')->get()->all(),
+        DB::table('quendistudio_dynamicpdf_pdf_templates')->orderBy('id')->get()->all(),
+        DB::table('quendistudio_dynamicpdf_pdf_layouts')->orderBy('id')->get()->all(),
     ];
 }
 
@@ -287,7 +287,7 @@ describe('Preview-only roles', function () {
 
         foreach (['templates' => $this->template->id, 'layouts' => $this->layout->id] as $definition => $id) {
             foreach (['update', 'preview'] as $candidate) {
-                $url = Backend::url("renatio/dynamicpdf/{$definition}/{$candidate}/{$id}") . '"';
+                $url = Backend::url("quendistudio/dynamicpdf/{$definition}/{$candidate}/{$id}") . '"';
 
                 expect(str_contains($content, $url))->toBe($candidate === $action, "{$definition} {$candidate}");
             }
@@ -304,10 +304,10 @@ describe('Preview-only roles', function () {
 
         $content = $controller()->run('preview', [$id])->getContent();
 
-        expect($content)->not->toContain(Backend::url("renatio/dynamicpdf/{$definition}/update/{$id}") . '"')
+        expect($content)->not->toContain(Backend::url("quendistudio/dynamicpdf/{$definition}/update/{$id}") . '"')
             ->and($content)->toContain('href="' . Backend::url($list) . '"');
     })->with([
-        'templates' => [fn () => new Templates, 'templates', 'renatio/dynamicpdf/templates'],
-        'layouts' => [fn () => new Layouts, 'layouts', 'renatio/dynamicpdf/templates/index/layouts'],
+        'templates' => [fn () => new Templates, 'templates', 'quendistudio/dynamicpdf/templates'],
+        'layouts' => [fn () => new Layouts, 'layouts', 'quendistudio/dynamicpdf/templates/index/layouts'],
     ]);
 });
