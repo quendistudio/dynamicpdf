@@ -58,7 +58,7 @@ return [
         'edit_template' => 'Úprava PDF šablony',
         'not_found' => 'Nebyla nalezena registrovaná šablona s kódem :code.',
         'view_follows' => 'Toto je výchozí šablona pluginu, takže ji aktualizace pluginu mění. Jakmile uložíte vlastní změny, přestanou.',
-        'view_follows_translation' => 'Toto je výchozí šablona pluginu, takže ji aktualizace pluginu mění. Na tomto webu se název a obsah ukládají jako překlad; jakákoli jiná změna aktualizace zastaví.',
+        'view_follows_translation' => 'Toto je výchozí šablona pluginu, takže ji aktualizace pluginu mění. Uložené překlady drží název a obsah pro ostatní jazyky; jakákoli jiná změna aktualizace zastaví.',
         'view_detached' => 'Tato šablona obsahuje vaše změny, takže ji aktualizace pluginu už nemění.',
     ],
     'layouts' => [
@@ -72,7 +72,7 @@ return [
         'edit_layout' => 'Úprava PDF layoutu',
         'not_found' => 'Nebyl nalezen registrovaný layout s kódem :code.',
         'view_follows' => 'Toto je výchozí rozvržení pluginu, takže ho aktualizace pluginu mění. Jakmile uložíte vlastní změny, přestanou.',
-        'view_follows_translation' => 'Toto je výchozí rozvržení pluginu, takže ho aktualizace pluginu mění. Na tomto webu se HTML, CSS a text čísel stránek ukládají jako překlad; jakákoli jiná změna aktualizace zastaví.',
+        'view_follows_translation' => 'Toto je výchozí rozvržení pluginu, takže ho aktualizace pluginu mění. Uložené překlady drží HTML, CSS a text čísel stránek pro ostatní jazyky; jakákoli jiná změna aktualizace zastaví.',
         'view_detached' => 'Toto rozvržení obsahuje vaše změny, takže ho aktualizace pluginu už nemění.',
         'delete_in_use' => '{1} Tento layout nelze smazat, protože ho používá šablona :templates. Nejprve jí přiřaďte jiný layout.|[2,*] Tento layout nelze smazat, protože ho používají tyto šablony: :templates. Nejprve jim přiřaďte jiný layout.',
         'used_by' => 'Použito v',

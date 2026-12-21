@@ -143,14 +143,16 @@ class ImportTemplates
         $model->code = $code;
 
         try {
-            $fill($model);
+            $model->inDefaultLocale(function () use ($fill, $model, $record): void {
+                $fill($model);
 
-            if (! $model->hasView()) {
-                $model->markAsCustomised();
-            }
+                if (! $model->hasView()) {
+                    $model->markAsCustomised();
+                }
 
-            $this->translate($model, $record['translations'] ?? []);
-            $model->save();
+                $this->translate($model, $record['translations'] ?? []);
+                $model->save();
+            });
         } catch (ValidationException $e) {
             throw new ApplicationException("The {$type} {$code} is invalid. " . implode(' ', $e->getErrors()->all()));
         } catch (ApplicationException $e) {
@@ -236,7 +238,13 @@ class ImportTemplates
      */
     protected function translate(Layout|Template $model, array $translations): void
     {
-        $attributes = $model->getTranslatableAttributes();
+        if (! $model->shouldTranslate() || ! $model->methodExists('setAttributeTranslated')) {
+            return;
+        }
+
+        $attributes = $model->methodExists('getTranslatableAttributes')
+            ? $model->getTranslatableAttributes()
+            : ($model->translatable ?? []);
 
         if ($model->exists) {
             foreach ($attributes as $attribute) {
@@ -249,7 +257,7 @@ class ImportTemplates
             $this->validateTranslation($model, (string) $locale, $values);
 
             foreach ($values as $attribute => $value) {
-                $model->setTranslation($attribute, $locale, $value);
+                $model->setAttributeTranslated($attribute, $value, $locale);
             }
         }
     }

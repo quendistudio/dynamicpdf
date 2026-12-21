@@ -86,9 +86,9 @@ describe('Preview of unsaved changes', function () {
 
         $response = $this->previewUnsaved('templates', $template->id, ['content_html' => '<p>{{ broken }</p>'], $mode);
 
-        expect($response->status())->toBe(400)
-            ->and($response->json('__ajax.message'))->toStartWith('The preview could not be rendered.');
-    })->with(['html', 'pdf']);
+        expect($response->status())->toBe(500)
+            ->and($response->getContent())->toContain('The preview could not be rendered.');
+    })->with([['html'], ['pdf']]);
 
     it('requires the preview permission', function (string $definition) {
         actingAsPdfManager(except: ["manage_{$definition}.preview"]);
@@ -100,10 +100,9 @@ describe('Preview of unsaved changes', function () {
 
         $response = $this->previewUnsaved($definition, $record->id, ['content_html' => '<p>Unsaved</p>']);
 
-        expect($response->json('__ajax.message'))->toBe('Access Denied')
-            ->and($response->json('result'))->toBeNull()
-            ->and($rendered)->toBeFalse();
-    })->with(['templates', 'layouts']);
+        $response->assertStatus(500)->assertSee('Access denied');
+        expect($rendered)->toBeFalse();
+    })->with([['templates'], ['layouts']]);
 
     it('refuses posted markup from a role that may only preview saved records', function (string $definition, string $action) {
         actingAsPdfManager(except: ["manage_{$definition}.update"]);
@@ -115,19 +114,19 @@ describe('Preview of unsaved changes', function () {
         $model = $definition === 'templates' ? 'Template' : 'Layout';
 
         $response = $this->post(Backend::url("quendistudio/dynamicpdf/{$definition}/{$action}/{$record->id}"), [$model => ['content_html' => '<p>{{ 7 * 7 }}</p>'], 'mode' => 'html'], [
-            'X-AJAX-HANDLER' => 'onPreviewUnsaved',
+            'X-WINTER-REQUEST-HANDLER' => 'onPreviewUnsaved',
             'X-Requested-With' => 'XMLHttpRequest',
         ]);
 
-        expect($response->json('result'))->toBeNull()
-            ->and($rendered)->toBeFalse();
-    })->with(['templates', 'layouts'])->with(['update', 'preview']);
+        $response->assertStatus(500)->assertSee('Access denied');
+        expect($rendered)->toBeFalse();
+    })->with([['templates'], ['layouts']])->with([['update'], ['preview']]);
 
     it('previews a template that is being created', function () {
         actingAsPdfManager();
 
         $response = $this->post(Backend::url('quendistudio/dynamicpdf/templates/create'), ['Template' => ['title' => 'New', 'content_html' => '<p>Brand new</p>'], 'mode' => 'html'], [
-            'X-AJAX-HANDLER' => 'onPreviewUnsaved',
+            'X-WINTER-REQUEST-HANDLER' => 'onPreviewUnsaved',
             'X-Requested-With' => 'XMLHttpRequest',
         ])->assertOk();
 
@@ -140,7 +139,6 @@ describe('Preview of unsaved changes', function () {
 
         $response = $this->previewUnsaved('templates', $template->id, ['content_html' => '<p>{{ name }}</p>', 'sample_data' => '{"name": "Jane",}']);
 
-        expect($response->json('result'))->toBeNull()
-            ->and((string) $response->getContent())->toContain('sample');
+        $response->assertStatus(406)->assertJsonStructure(['X_WINTER_ERROR_FIELDS' => ['sample_data']]);
     });
 });

@@ -10,7 +10,7 @@
 <?php Block::endPut() ?>
 
 <?php if (! $this->fatalError) : ?>
-    <?= Form::open(['class' => 'layout', 'data-change-monitor' => 'true']) ?>
+    <?= Form::open(['class' => 'layout', 'data-change-monitor' => 'true', 'data-window-close-confirm' => 'true']) ?>
 
     <div class="layout-row">
         <?= $this->formRender() ?>

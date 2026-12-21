@@ -2,15 +2,16 @@
 
 use Backend\Facades\BackendAuth;
 use Backend\Models\User;
+use Illuminate\Support\Facades\Schema;
 use Quendistudio\DynamicPDF\Tests\TestCase;
 
-pest()->extend(TestCase::class)
-    ->beforeEach(fn () => $this->setUpOctoberPlugin())
+uses(TestCase::class)
+    ->beforeEach(fn () => $this->setUpPlugin())
     ->afterEach(function () {
         try {
             BackendAuth::logout();
         } finally {
-            $this->tearDownOctoberPlugin();
+            $this->tearDownPlugin();
         }
     })
     ->in(__DIR__);
@@ -57,6 +58,74 @@ function dynamicPdfUpdate(string $script): object
     return (new \Winter\Storm\Database\Updater)->resolve(
         plugins_path('quendistudio/dynamicpdf/updates/' . $script)
     );
+}
+
+/**
+ * Laravel 9 has no Schema::getIndexes().
+ *
+ * @return array<int, array{name: string, columns: array<int, string>, unique: bool}>
+ */
+function schemaIndexes(string $table): array
+{
+    $connection = Schema::getConnection();
+    $prefixed = $connection->getTablePrefix() . $table;
+    $grouped = [];
+
+    if ($connection->getDriverName() === 'sqlite') {
+        $quotedTable = $connection->getPdo()->quote($prefixed);
+
+        foreach ($connection->select("PRAGMA index_list({$quotedTable})") as $index) {
+            $columns = [];
+
+            foreach ($connection->select('PRAGMA index_info(' . $connection->getPdo()->quote($index->name) . ')') as $column) {
+                $columns[(int) $column->seqno] = $column->name;
+            }
+
+            ksort($columns);
+            $grouped[] = [
+                'name' => $index->name,
+                'columns' => array_values($columns),
+                'unique' => (bool) $index->unique,
+            ];
+        }
+
+        return $grouped;
+    }
+
+    foreach ($connection->select('SHOW INDEX FROM `' . str_replace('`', '``', $prefixed) . '`') as $row) {
+        $grouped[$row->Key_name]['unique'] = ! (int) $row->Non_unique;
+        $grouped[$row->Key_name]['columns'][(int) $row->Seq_in_index] = $row->Column_name;
+    }
+
+    $indexes = [];
+
+    foreach ($grouped as $name => $index) {
+        ksort($index['columns']);
+        $indexes[] = [
+            'name' => $name,
+            'columns' => array_values($index['columns']),
+            'unique' => $index['unique'],
+        ];
+    }
+
+    return $indexes;
+}
+
+function schemaHasIndex(string $table, array $columns, ?string $type = null): bool
+{
+    foreach (schemaIndexes($table) as $index) {
+        if ($index['columns'] !== $columns) {
+            continue;
+        }
+
+        if ($type === 'unique' && ! $index['unique']) {
+            continue;
+        }
+
+        return true;
+    }
+
+    return false;
 }
 
 /**

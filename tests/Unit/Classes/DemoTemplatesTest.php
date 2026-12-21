@@ -39,5 +39,5 @@ describe('Demo templates', function () {
         $dompdfWarnings = preg_grep('/CSS|Error loading|Permission denied|remote file/', $GLOBALS['_dompdf_warnings']);
 
         expect($dompdfWarnings)->toBeEmpty();
-    })->with(['quendistudio.dynamicpdf::pdf.invoice', 'quendistudio.dynamicpdf::pdf.header_and_footer']);
+    })->with([['quendistudio.dynamicpdf::pdf.invoice'], ['quendistudio.dynamicpdf::pdf.header_and_footer']]);
 });

@@ -60,12 +60,25 @@ class AddUniqueCodeIndexes extends Migration
      */
     protected function codeIndexes(string $table): array
     {
-        $prefixed = Schema::getConnection()->getTablePrefix() . $table;
+        $connection = Schema::getConnection();
+        $prefixed = $connection->getTablePrefix() . $table;
         $grouped = [];
 
-        foreach (Schema::getConnection()->select('SHOW INDEX FROM `' . str_replace('`', '``', $prefixed) . '`') as $row) {
-            $grouped[$row->Key_name]['unique'] = ! (int) $row->Non_unique;
-            $grouped[$row->Key_name]['columns'][(int) $row->Seq_in_index] = $row->Column_name;
+        if ($connection->getDriverName() === 'sqlite') {
+            $quotedTable = $connection->getPdo()->quote($prefixed);
+
+            foreach ($connection->select("PRAGMA index_list({$quotedTable})") as $index) {
+                $grouped[$index->name]['unique'] = (bool) $index->unique;
+
+                foreach ($connection->select('PRAGMA index_info(' . $connection->getPdo()->quote($index->name) . ')') as $column) {
+                    $grouped[$index->name]['columns'][(int) $column->seqno] = $column->name;
+                }
+            }
+        } else {
+            foreach ($connection->select('SHOW INDEX FROM `' . str_replace('`', '``', $prefixed) . '`') as $row) {
+                $grouped[$row->Key_name]['unique'] = ! (int) $row->Non_unique;
+                $grouped[$row->Key_name]['columns'][(int) $row->Seq_in_index] = $row->Column_name;
+            }
         }
 
         $found = [];

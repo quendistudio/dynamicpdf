@@ -5,7 +5,6 @@ use Illuminate\Support\Facades\File;
 use Quendistudio\DynamicPDF\Classes\PDF;
 use Quendistudio\DynamicPDF\Models\Layout;
 use Quendistudio\DynamicPDF\Models\Template;
-use Quendistudio\DynamicPDF\Tests\TestCase;
 
 describe('PDFWrapper', function () {
     it('forwards option setters to dompdf', function () {
@@ -139,10 +138,12 @@ describe('PDFWrapper', function () {
             ->and($width)->toBeGreaterThan($height);
     });
 
-    it('renders an empty string for a record with null content_html', function (Closure $parse) {
-        expect($parse($this))->toBe('');
-    })->with([
-        'template' => [fn (TestCase $test): string => app('dynamicpdf')->parseTemplate(tap($test->createTemplate(), fn (Template $template) => $template->content_html = null))],
-        'layout' => [fn (TestCase $test): string => app('dynamicpdf')->parseLayout(tap($test->createLayout(), fn (Layout $layout) => $layout->content_html = null))],
-    ]);
+    it('renders an empty string for a record with null content_html', function (string $model) {
+        $pdf = app('dynamicpdf');
+        $html = $model === Template::class
+            ? $pdf->parseTemplate(tap($this->createTemplate(), fn (Template $template) => $template->content_html = null))
+            : $pdf->parseLayout(tap($this->createLayout(), fn (Layout $layout) => $layout->content_html = null));
+
+        expect($html)->toBe('');
+    })->with(['template' => Template::class, 'layout' => Layout::class]);
 });

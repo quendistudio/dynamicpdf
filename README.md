@@ -14,7 +14,7 @@ Templates and layouts live in the database or in view files shipped by your plug
 - Templates and layouts registered by plugins as view files, synchronized to the database, with reset to the file.
 - Twig markup with theme partials, translations, global variables and `beforeRender` / `afterRender` events.
 - Per-document layout, language, page numbers, password protection, paper size and orientation.
-- Templates translated per language with October multisite, plus localized view files such as `pdf.de.invoice`.
+- Templates translated per language with [Winter.Translate](https://github.com/wintercms/wn-translate-plugin), plus localized view files such as `pdf.de.invoice` from a `locale` argument alone.
 - QR codes and barcodes with the `pdf_qr()` and `pdf_barcode()` Twig functions.
 - Output as a browser stream, download, file on a storage disk or a `System\Models\File` to attach to a model.
 - `PDF::fake()` with render assertions for tests, plus console commands to sync, check, render, export and import.
@@ -260,7 +260,7 @@ Event::listen('quendistudio.dynamicpdf.beforeRender', function ($pdf, $model, ar
 Templates and layouts are managed in *Settings > PDF > PDF Templates*.
 
 - A record edited in the backend is marked *Customized* and no longer follows its view file. Editing only sample data
-  or translations (another site selected) does not customize it. A customized layout ignores its localized view files.
+  or a stored translation does not customize it. A customized layout ignores its localized view files.
 - *Reset to Default* restores a registered record from its view file; registered records offer it instead of *Delete*.
 - A layout used by a template cannot be deleted. The layout list shows the number of templates using it (*Used by*).
 - *Duplicate* creates a *Customized* copy with a `_copy` code (`_copy2`, ... when taken).
@@ -302,7 +302,7 @@ php artisan vendor:publish --provider="Barryvdh\DomPDF\ServiceProvider"
 Per document, use the dynamic setters or `setOption()`:
 
 ```php
-PDF::loadTemplate('renatio::invoice')
+PDF::loadTemplate('acme.shop::pdf.invoice')
     ->setDpi(300)
     ->setOption(['defaultFont' => 'sans-serif'])
     ->stream();
@@ -358,7 +358,7 @@ All methods are available through the facade `Quendistudio\DynamicPDF\Classes\PD
 Methods return the wrapper, so they can be chained:
 
 ```php
-return PDF::loadTemplate('renatio::invoice')
+return PDF::loadTemplate('acme.shop::pdf.invoice')
     ->save('/path-to/my_stored_file.pdf')
     ->stream();
 ```
@@ -409,7 +409,7 @@ dompdf writes no log by default. To get frame count, memory, time and debug outp
 or per document; the file is overwritten on every render:
 
 ```php
-return PDF::loadTemplate('renatio::invoice')
+return PDF::loadTemplate('acme.shop::pdf.invoice')
     ->setLogOutputFile(storage_path('temp/log.htm'))
     ->stream();
 ```
@@ -419,10 +419,10 @@ The backend PDF preview writes `storage/temp/log.htm` only when `app.debug` is o
 ### Embed image inside PDF template
 
 Prefer local files, which need no `enable_remote`: an attachment's local path, `|pdfasset`, or a data URI. `$file` is
-an `Winter\Storm\Database\Attach\File`:
+a `Winter\Storm\Database\Attach\File`:
 
 ```php
-return PDF::loadTemplate('renatio::invoice', ['file' => $file])->stream();
+return PDF::loadTemplate('acme.shop::pdf.invoice', ['file' => $file])->stream();
 ```
 
 ```twig
@@ -438,7 +438,7 @@ A URL (`file.getPath`, `file.getThumb(200, 200, {'mode': 'crop'})`) is remote. A
 allowed hosts: with `allowed_remote_hosts` `null` or empty, dompdf fetches any address.
 
 ```php
-return PDF::loadTemplate('renatio::invoice', ['file' => $file])
+return PDF::loadTemplate('acme.shop::pdf.invoice', ['file' => $file])
     ->setIsRemoteEnabled(true)
     ->setAllowedRemoteHosts(['cdn.example.com'])
     ->stream();
@@ -499,7 +499,7 @@ EAN-13 check digit, non-ASCII, too long for QR) stops the render with an explana
 `toFile()` returns a `System\Models\File` for `attachOne` / `attachMany` relations:
 
 ```php
-$order->invoice = PDF::loadTemplate('renatio::invoice', ['order' => $order])->toFile('invoice.pdf', public: false);
+$order->invoice = PDF::loadTemplate('acme.shop::pdf.invoice', ['order' => $order])->toFile('invoice.pdf', public: false);
 $order->save();
 ```
 
@@ -530,7 +530,7 @@ public function attachments(): array
 ### Save to a storage disk and set metadata
 
 ```php
-PDF::loadTemplate('renatio::invoice')
+PDF::loadTemplate('acme.shop::pdf.invoice')
     ->addInfo(['Title' => 'Invoice 2026/1', 'Author' => 'Acme'])
     ->save('invoices/2026-1.pdf', 's3');
 ```
@@ -538,7 +538,7 @@ PDF::loadTemplate('renatio::invoice')
 ### Password protection
 
 ```php
-return PDF::loadTemplate('renatio::invoice')->encrypt('reader-password', 'owner-password', ['print'])->stream();
+return PDF::loadTemplate('acme.shop::pdf.invoice')->encrypt('reader-password', 'owner-password', ['print'])->stream();
 ```
 
 `encrypt()` renders the document, so call it right before the output method. Permissions are opt-in: without
@@ -551,7 +551,7 @@ The AJAX framework saves a `Content-Disposition: attachment` response as a file,
 ```php
 public function onDownload()
 {
-    return PDF::loadTemplate('renatio::invoice')->download('invoice.pdf');
+    return PDF::loadTemplate('acme.shop::pdf.invoice')->download('invoice.pdf');
 }
 ```
 
@@ -612,7 +612,7 @@ the render language.
 From code (applies to that document only and overrides the layout setting):
 
 ```php
-return PDF::loadTemplate('renatio::invoice')
+return PDF::loadTemplate('acme.shop::pdf.invoice')
     ->pageNumbers('Page {PAGE_NUM} of {PAGE_COUNT}', position: 'bottom-center', size: 9)
     ->stream();
 ```
@@ -626,6 +626,17 @@ PDFLib backend.
 > inline PHP.
 
 ## Testing
+
+To run the plugin suite, open the plugin directory within an installed Winter CMS project. The test runner
+uses the parent application's dependencies and an isolated in-memory SQLite database.
+
+```shell
+composer install --working-dir=tests
+```
+
+```shell
+php tests/pest
+```
 
 `PDF::fake()` replaces the wrapper for the rest of the test: no lookup, Twig, dompdf, database or filesystem work.
 `stream()` / `download()` return an empty `application/pdf` response, `output()` an empty string, `save()` writes
@@ -728,7 +739,7 @@ use Quendistudio\DynamicPDF\Classes\PDF;
 
 public function pdf()
 {
-    return PDF::loadTemplate('renatio::invoice', ['name' => 'John Doe'])->stream('download.pdf');
+    return PDF::loadTemplate('acme.shop::pdf.invoice', ['name' => 'John Doe'])->stream('download.pdf');
 }
 ```
 
@@ -740,7 +751,7 @@ Swaps the layout markup, CSS and background image without changing the stored te
 still come from the template (use `setPaper()` to change them):
 
 ```php
-return PDF::loadTemplate('renatio::invoice', $data, layout: 'renatio::layouts.company_b')->stream();
+return PDF::loadTemplate('acme.shop::pdf.invoice', $data, layout: 'acme.shop::pdf.layouts.company_b')->stream();
 ```
 
 ### Render in another language
@@ -749,7 +760,7 @@ Translations (`trans`, `__`), Carbon dates and the `locale` variable follow the 
 application locale is restored afterwards, also on failure:
 
 ```php
-return PDF::loadTemplate('renatio::invoice', $data, locale: 'de')->download('rechnung.pdf');
+return PDF::loadTemplate('acme.shop::pdf.invoice', $data, locale: 'de')->download('rechnung.pdf');
 ```
 
 `loadTemplate()` and `loadLayout()` always add `locale` (the application locale by default); a `locale` key in your
@@ -757,17 +768,9 @@ data wins. Inline PHP run by dompdf during `output()` runs after the locale is r
 
 #### Translate the templates themselves
 
-Template title and markup, and layout markup and CSS, can be stored per language. Enable it in `config/multisite.php`
-and clear the application cache:
-
-```php
-'features' => [
-    'quendistudio_dynamicpdf_template' => true,
-],
-```
-
-Editing with another site selected in the backend then saves a translation, previews follow the selected site, and the
-`locale` argument picks the translation:
+Template title and markup, and layout markup and CSS, can be stored per language when **Winter.Translate** is installed
+with at least two locales. Editing another language in the backend saves a translation, previews follow the active
+backend language, and the `locale` argument picks the translation on render:
 
 ```php
 PDF::loadTemplate('acme.shop::pdf.invoice', $data, locale: 'pl')->download('faktura.pdf');
@@ -776,7 +779,8 @@ PDF::loadTemplate('acme.shop::pdf.invoice', $data, locale: 'pl')->download('fakt
 A language without a translation falls back to the stored content. **Reset to Default** and synchronization never touch
 translations. Per-language background images are not supported.
 
-With the feature on and a `locale` argument passed, a registered view can ship localized siblings: `pdf.invoice`
+With a `locale` argument passed, a registered view can ship localized siblings even when Winter.Translate is not installed.
+Stored translations require Winter.Translate. Localized siblings: `pdf.invoice`
 renders from `pdf.de.invoice`, `pdf.layouts.default` from `pdf.layouts.de.default`. `de-AT` tries `pdf.de-AT.invoice`,
 then `pdf.de.invoice`. A customized record or a stored translation wins over the sibling, which never changes the stored
 row.
@@ -790,12 +794,12 @@ plugins/acme/shop/views/pdf/
     layouts/de/default.htm
 ```
 
-RainLab.Translate `|_` messages follow the site locale, not the `locale` argument.
+Winter.Translate `|_` messages follow the application (and theme scan) locale, not the PDF `locale` argument.
 
 ### Change paper size and orientation
 
 ```php
-return PDF::loadTemplate('renatio::invoice')
+return PDF::loadTemplate('acme.shop::pdf.invoice')
     ->setPaper('a4', 'landscape')
     ->stream();
 ```
@@ -809,7 +813,7 @@ use Quendistudio\DynamicPDF\Classes\PDF;
 
 function onStart()
 {
-    return PDF::loadTemplate('renatio::invoice')->stream();
+    return PDF::loadTemplate('acme.shop::pdf.invoice')->stream();
 }
 ```
 
@@ -863,7 +867,7 @@ dompdf embeds full font files unless `enable_font_subsetting` is on, which keeps
 document in four Open Sans styles shrinks from about 525 KB to 30 KB). Set it in the config or per document:
 
 ```php
-return PDF::loadTemplate('renatio::invoice')
+return PDF::loadTemplate('acme.shop::pdf.invoice')
     ->setIsFontSubsettingEnabled(true)
     ->stream();
 ```

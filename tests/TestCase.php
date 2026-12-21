@@ -19,33 +19,44 @@ use Winter\Storm\Foundation\Application;
 use Quendistudio\DynamicPDF\Classes\PDFManager;
 use Quendistudio\DynamicPDF\Models\Layout;
 use Quendistudio\DynamicPDF\Models\Template;
-use System\Classes\SiteManager;
-use System\Models\SiteDefinition;
+use Illuminate\Support\Facades\Schema;
+use Winter\Translate\Classes\Translator;
+use Winter\Translate\Models\Locale;
 
-abstract class TestCase extends OctoberPestTestCase
+abstract class TestCase extends WinterPestTestCase
 {
     protected static ?string $fontDirectory = null;
 
     /** @var array<int, string> */
     protected array $temporaryDirectories = [];
 
-    public function setUpOctoberPlugin(): void
+    public function setUpPlugin(): void
     {
         config([
             'logging.channels.dynamicpdf-tests' => ['driver' => 'monolog', 'handler' => NullHandler::class],
             'logging.default' => 'dynamicpdf-tests',
             'app.debug' => false,
+            'cms.activeTheme' => '',
+            'cms.twigNoCache' => true,
+            'cms.storage.uploads.disk' => 'uploads',
+            'cms.storage.uploads.folder' => '',
+            'filesystems.disks.uploads' => ['driver' => 'local', 'root' => $this->temporaryDirectory('uploads')],
+            'dompdf.options.enable_remote' => false,
             'dompdf.options.font_dir' => self::fontDirectory(),
             'dompdf.options.font_cache' => self::fontDirectory(),
         ]);
 
-        parent::setUpOctoberPlugin();
+        parent::setUpPlugin();
+
+        if (class_exists(Locale::class)) {
+            Locale::clearCache();
+        }
     }
 
-    public function tearDownOctoberPlugin(): void
+    public function tearDownPlugin(): void
     {
         try {
-            parent::tearDownOctoberPlugin();
+            parent::tearDownPlugin();
         } finally {
             foreach ($this->temporaryDirectories as $directory) {
                 File::deleteDirectory($directory);
@@ -79,10 +90,10 @@ abstract class TestCase extends OctoberPestTestCase
         $app = app();
 
         if (! $app instanceof Application) {
-            throw new LogicException('Switching the themes path needs the October application.');
+            throw new LogicException('Switching the themes path needs the Winter application.');
         }
 
-        $app->useThemesPath($path);
+        $app->setThemesPath($path);
     }
 
     /**
@@ -105,12 +116,12 @@ abstract class TestCase extends OctoberPestTestCase
      * @param  array<string, mixed>  $fields
      * @return TestResponse<\Illuminate\Http\Response>
      */
-    public function saveTemplateForm(?int $id, array $fields): TestResponse
+    public function saveTemplateForm(?int $id, array $fields, array $extra = []): TestResponse
     {
         $path = $id === null ? 'quendistudio/dynamicpdf/templates/create' : 'quendistudio/dynamicpdf/templates/update/' . $id;
 
-        return $this->post(Backend::url($path), ['Template' => $fields], [
-            'X-AJAX-HANDLER' => 'onSave',
+        return $this->post(Backend::url($path), array_merge(['Template' => $fields], $extra), [
+            'X-WINTER-REQUEST-HANDLER' => 'onSave',
             'X-Requested-With' => 'XMLHttpRequest',
         ]);
     }
@@ -119,10 +130,10 @@ abstract class TestCase extends OctoberPestTestCase
      * @param  array<string, mixed>  $fields
      * @return TestResponse<\Illuminate\Http\Response>
      */
-    public function saveLayoutForm(int $id, array $fields): TestResponse
+    public function saveLayoutForm(int $id, array $fields, array $extra = []): TestResponse
     {
-        return $this->post(Backend::url('quendistudio/dynamicpdf/layouts/update/' . $id), ['Layout' => $fields], [
-            'X-AJAX-HANDLER' => 'onSave',
+        return $this->post(Backend::url('quendistudio/dynamicpdf/layouts/update/' . $id), array_merge(['Layout' => $fields], $extra), [
+            'X-WINTER-REQUEST-HANDLER' => 'onSave',
             'X-Requested-With' => 'XMLHttpRequest',
         ]);
     }
@@ -130,7 +141,7 @@ abstract class TestCase extends OctoberPestTestCase
     public function activateTheme(?string $theme): void
     {
         if ($theme === null) {
-            config(['cms.active_theme' => '']);
+            config(['cms.activeTheme' => '']);
         } else {
             Event::listen('cms.theme.getActiveTheme', fn (): string => $theme);
         }
@@ -147,7 +158,7 @@ abstract class TestCase extends OctoberPestTestCase
         $model = $definition === 'templates' ? 'Template' : 'Layout';
 
         return $this->post(Backend::url("quendistudio/dynamicpdf/{$definition}/update/{$id}"), [$model => $fields, 'mode' => $mode], [
-            'X-AJAX-HANDLER' => 'onPreviewUnsaved',
+            'X-WINTER-REQUEST-HANDLER' => 'onPreviewUnsaved',
             'X-Requested-With' => 'XMLHttpRequest',
         ]);
     }
@@ -159,32 +170,94 @@ abstract class TestCase extends OctoberPestTestCase
     public function listAction(string $handler, array $data): TestResponse
     {
         return $this->post(Backend::url('quendistudio/dynamicpdf/templates'), $data, [
-            'X-AJAX-HANDLER' => $handler,
+            'X-WINTER-REQUEST-HANDLER' => $handler,
             'X-Requested-With' => 'XMLHttpRequest',
         ]);
     }
 
-    public function enableTranslation(string $locale = 'de'): SiteDefinition
+    public function enableTranslation(string $locale = 'de'): void
     {
-        config(['multisite.features.quendistudio_dynamicpdf_template' => true]);
+        if (! class_exists(Translator::class) || ! Schema::hasTable('winter_translate_locales')) {
+            $this->markTestSkipped('Winter.Translate is not installed or migrated');
+        }
 
-        return $this->createSite($locale);
+        Locale::clearCache();
+
+        $default = (string) config('app.locale', 'en');
+        $this->ensureTranslateLocale($default, 'Default', true);
+        $this->ensureTranslateLocale($locale, strtoupper($locale), false);
     }
 
-    public function createSite(string $locale = 'de'): SiteDefinition
+    /**
+     * @template TReturn
+     *
+     * @param  Closure(): TReturn  $callback
+     * @return TReturn
+     */
+    public function withTranslateLocale(string $locale, Closure $callback): mixed
     {
-        $site = SiteDefinition::create([
-            'name' => 'Site ' . $locale,
-            'code' => 'site-' . $locale,
-            'locale' => $locale,
-            'is_enabled' => true,
-            'is_prefixed' => true,
-            'route_prefix' => '/' . $locale,
-        ]);
+        $translator = Translator::instance();
+        $previous = $translator->getLocale();
+        $translator->setLocale($locale);
 
-        SiteManager::instance()->resetCache();
+        try {
+            return $callback();
+        } finally {
+            $translator->setLocale($previous);
+        }
+    }
 
-        return $site;
+    /**
+     * Read a translated attribute without falling back to the default locale value.
+     */
+    public function translatedAttribute(Layout|Template $model, string $key, string $locale): mixed
+    {
+        if (! $model->methodExists('getAttributeTranslated')) {
+            return $model->getAttribute($key);
+        }
+
+        if ($model->methodExists('setTranslatableUseFallback')) {
+            $model->setTranslatableUseFallback(false);
+        }
+
+        try {
+            return $model->getAttributeTranslated($key, $locale);
+        } finally {
+            if ($model->methodExists('setTranslatableUseFallback')) {
+                $model->setTranslatableUseFallback(true);
+            }
+        }
+    }
+
+    public function setTranslatedAttribute(Layout|Template $model, string $key, string $locale, mixed $value): void
+    {
+        if ($model->methodExists('setAttributeTranslated')) {
+            $model->setAttributeTranslated($key, $value, $locale);
+        }
+
+        $model->save();
+    }
+
+    protected function ensureTranslateLocale(string $code, string $name, bool $default): void
+    {
+        /** @var Locale|null $row */
+        $row = Locale::query()->where('code', $code)->first();
+
+        if ($row === null) {
+            $row = Locale::create([
+                'code' => $code,
+                'name' => $name,
+                'is_enabled' => true,
+                'is_default' => $default,
+            ]);
+        } elseif (! $row->is_enabled) {
+            $row->is_enabled = true;
+            $row->save();
+        }
+
+        if ($default) {
+            $row->makeDefault();
+        }
     }
 
     /**

@@ -19,8 +19,15 @@ use Twig\TwigFunction;
 
 function extendSandboxedTwig(Closure $extend): void
 {
-    Event::listen('system.extendTwig', $extend);
-    Event::listen('cms.extendTwig', $extend);
+    app()->forgetInstance('twig.environment');
+
+    foreach (['twig.environment', 'twig.environment.cms'] as $binding) {
+        app()->extend($binding, function (Environment $twig) use ($extend): Environment {
+            $extend($twig);
+
+            return $twig;
+        });
+    }
 
     $instances = (fn (): array => $this->instances)->call(app());
 
@@ -39,8 +46,6 @@ dataset('environments', [
 describe('Twig sandbox', function () {
     afterEach(function () {
         Event::forget('cms.theme.getActiveTheme');
-        Event::forget('cms.extendTwig');
-        Event::forget('system.extendTwig');
         Theme::resetCache();
         app()->forgetInstance('twig.environment');
         DB::disableQueryLog();
@@ -218,8 +223,7 @@ describe('Twig sandbox', function () {
 
     it('allows filters whose name merely contains a denied word', function () {
         $filter = fn (Environment $twig) => $twig->addFilter(new TwigFilter('pdf_macronutrients', fn (string $value): string => "{$value} kcal"));
-        Event::listen('system.extendTwig', $filter);
-        Event::listen('cms.extendTwig', $filter);
+        extendSandboxedTwig($filter);
 
         expect((new TwigRenderer)->render('{{ "100"|pdf_macronutrients }}', [], 'sandbox'))->toBe('100 kcal');
     });

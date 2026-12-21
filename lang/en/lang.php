@@ -58,7 +58,7 @@ return [
         'edit_template' => 'Edit template',
         'not_found' => 'Unable to find a registered template with code :code.',
         'view_follows' => 'This is the plugin\'s default template, so plugin updates change it. Once you save your own changes, they stop.',
-        'view_follows_translation' => 'This is the plugin\'s default template, so plugin updates change it. On this site the title and content are saved as a translation; changing anything else stops the updates.',
+        'view_follows_translation' => 'This is the plugin\'s default template, so plugin updates change it. Stored translations hold the title and content for other languages; changing anything else stops the updates.',
         'view_detached' => 'This template has your changes, so plugin updates no longer change it.',
     ],
     'layouts' => [
@@ -72,7 +72,7 @@ return [
         'edit_layout' => 'Edit layout',
         'not_found' => 'Unable to find a registered layout with code :code.',
         'view_follows' => 'This is the plugin\'s default layout, so plugin updates change it. Once you save your own changes, they stop.',
-        'view_follows_translation' => 'This is the plugin\'s default layout, so plugin updates change it. On this site the HTML, CSS and page number text are saved as a translation; changing anything else stops the updates.',
+        'view_follows_translation' => 'This is the plugin\'s default layout, so plugin updates change it. Stored translations hold the HTML, CSS and page number text for other languages; changing anything else stops the updates.',
         'view_detached' => 'This layout has your changes, so plugin updates no longer change it.',
         'delete_in_use' => '{1} This layout cannot be deleted because the template :templates uses it. Assign it another layout first.|[2,*] This layout cannot be deleted because these templates use it: :templates. Assign them another layout first.',
         'used_by' => 'Used by',

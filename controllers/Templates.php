@@ -130,19 +130,18 @@ class Templates extends Controller
      * @param  string|null  $definition
      * @return string|array<string, bool>|null
      */
-    public function listOverrideRecordUrl($record, $definition = null): string|array|null
+    public function listExtendColumns($list): void
     {
-        $permission = self::permission((string) $definition);
+        $definition = (string) $list->alias;
+        $permission = self::permission($definition);
 
         if (BackendAuth::getUser()?->hasAccess("{$permission}.update")) {
-            return null;
+            return;
         }
 
-        if (BackendAuth::getUser()?->hasAccess("{$permission}.preview")) {
-            return "quendistudio/dynamicpdf/{$definition}/preview/{$record->id}";
-        }
-
-        return ['clickable' => false];
+        $list->recordUrl = BackendAuth::getUser()?->hasAccess("{$permission}.preview")
+            ? "quendistudio/dynamicpdf/{$definition}/preview/:id"
+            : null;
     }
 
     protected function listDefinition(): string

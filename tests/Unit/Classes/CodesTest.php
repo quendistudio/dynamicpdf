@@ -9,6 +9,12 @@ use Quendistudio\DynamicPDF\Controllers\Templates;
 use Twig\Error\RuntimeError;
 
 describe('pdf_qr()', function () {
+    beforeEach(function () {
+        if (! class_exists(QrCode::class)) {
+            $this->markTestSkipped('endroid/qr-code is not installed');
+        }
+    });
+
     it('renders a QR code as a PNG data URI', function () {
         $template = $this->createTemplate(['content_html' => "{{ pdf_qr('https://example.com/invoices/123') }}"]);
 
@@ -70,7 +76,7 @@ describe('pdf_qr()', function () {
             ->and($codes->qrAvailable())->toBeFalse()
             ->and(fn () => $codes->qr('x'))->toThrow(RuntimeError::class, 'pdf_qr() needs version 5 or newer of the endroid/qr-code package. Upgrade it with composer require endroid/qr-code:^5.');
     });
-})->skip(! class_exists(QrCode::class), 'endroid/qr-code is not installed');
+});
 
 describe('pdf_barcode()', function () {
     it('names the package to install when it is missing', function () {

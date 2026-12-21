@@ -3,11 +3,11 @@
 describe('Code format', function () {
     it('refuses a code with spaces', function (string $create) {
         expect($this->validationErrors(fn () => $this->{$create}(['code' => 'review test code with spaces']))->first('code'))->toBe(trans('quendistudio.dynamicpdf::lang.templates.code_format'));
-    })->with(['createTemplate', 'createLayout']);
+    })->with([['createTemplate'], ['createLayout']]);
 
     it('accepts the codes registered views and their copies use', function (string $create, string $code) {
         expect($this->{$create}(['code' => $code])->exists)->toBeTrue();
-    })->with(['createTemplate', 'createLayout'])->with([
+    })->with([['createTemplate'], ['createLayout']])->with([
         'acme.shop::pdf.order_confirmation',
         'quendistudio.dynamicpdf::pdf.layouts.default_copy2',
         'Acme.Shop::pdf/order-confirmation',
@@ -23,7 +23,7 @@ describe('Code format', function () {
         $model->content_html = '<p>Edited</p>';
 
         expect($model->save())->toBeTrue();
-    })->with(['createTemplate', 'createLayout']);
+    })->with([['createTemplate'], ['createLayout']]);
 
     it('duplicates a stored row with an older free-form code', function (string $create) {
         $model = $this->{$create}();
@@ -31,5 +31,5 @@ describe('Code format', function () {
         $model->forceSave();
 
         expect($model::findOrFail($model->id)->duplicate()->code)->toBe('review_test_code_with_spaces_copy');
-    })->with(['createTemplate', 'createLayout']);
+    })->with([['createTemplate'], ['createLayout']]);
 });

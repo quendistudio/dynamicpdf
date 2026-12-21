@@ -25,7 +25,7 @@ describe('PDF preview', function () {
         }
 
         expect(file_exists($this->marker))->toBeFalse();
-    })->with(['Template', 'Layout'])->with(['saved', 'unsaved']);
+    })->with([['Template'], ['Layout']])->with([['saved'], ['unsaved']]);
 });
 
 describe('Encryption', function () {

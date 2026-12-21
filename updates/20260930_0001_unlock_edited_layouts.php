@@ -6,6 +6,8 @@ use Log;
 use Quendistudio\DynamicPDF\Classes\PDFManager;
 use Quendistudio\DynamicPDF\Classes\PDFParser;
 use Schema;
+use stdClass;
+use Throwable;
 use Winter\Storm\Database\Updates\Migration;
 
 /**

@@ -34,11 +34,14 @@ describe('dynamicpdf:render', function () {
     });
 
     it('prints the dompdf warnings of this render only', function () {
+        config(['dompdf.show_warnings' => false]);
         $GLOBALS['_dompdf_warnings'] = ['left over from an earlier render'];
         DB::table($this->template->getTable())->where('id', $this->template->id)->update(['content_html' => '<p style="bogus-property: 1">x</p>']);
 
-        expect(Artisan::call('dynamicpdf:render', ['code' => 'acme::pdf.letter', '--output' => "{$this->directory}/letter.pdf"]))->toBe(0)
-            ->and(Artisan::output())->toContain("'bogus_property' is not a recognized CSS property.")->not->toContain('left over');
+        $status = Artisan::call('dynamicpdf:render', ['code' => 'acme::pdf.letter', '--output' => "{$this->directory}/letter.pdf"]);
+        $output = Artisan::output();
+        $this->assertSame(0, $status, $output);
+        expect($output)->toContain("'bogus_property' is not a recognized CSS property.")->not->toContain('left over');
     });
 
     it('fails with a readable message', function (array $options, string $message) {

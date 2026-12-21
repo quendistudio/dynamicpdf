@@ -3,7 +3,7 @@
 use Backend\Facades\Backend;
 use Illuminate\Http\Response;
 use Illuminate\Testing\TestResponse;
-use Winter\Storm\Exception\ForbiddenException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Quendistudio\DynamicPDF\Models\Revision;
 use Quendistudio\DynamicPDF\Tests\TestCase;
 
@@ -13,7 +13,7 @@ use Quendistudio\DynamicPDF\Tests\TestCase;
 function revisionChanges(TestCase $test, int $templateId, mixed $revision): TestResponse
 {
     return $test->post(Backend::url('quendistudio/dynamicpdf/templates/update/' . $templateId), ['revision' => $revision], [
-        'X-AJAX-HANDLER' => 'onRevisionChanges',
+        'X-WINTER-REQUEST-HANDLER' => 'onRevisionChanges',
         'X-Requested-With' => 'XMLHttpRequest',
     ]);
 }
@@ -66,6 +66,6 @@ describe('Revision changes', function () {
 
         $this->withoutExceptionHandling();
 
-        expect(fn () => revisionChanges($this, $template->id, Revision::query()->orderByDesc('id')->value('id')))->toThrow(ForbiddenException::class);
+        expect(fn () => revisionChanges($this, $template->id, Revision::query()->orderByDesc('id')->value('id')))->toThrow(HttpException::class);
     });
 });

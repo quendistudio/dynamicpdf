@@ -44,6 +44,7 @@ trait ManagesViewRecords
     {
         BackendMenu::setContext('Winter.System', 'system', 'settings');
         SettingsManager::setContext('Quendistudio.DynamicPDF', 'templates');
+        $this->bindEvent('page.beforeDisplay', $this->beforeDisplay(...));
     }
 
     public function beforeDisplay(): void
@@ -81,7 +82,6 @@ trait ManagesViewRecords
      */
     protected function postedViewFieldChanged(Layout|Template $model): bool
     {
-        $fields = $model::VIEW_FIELDS;
         $widget = $this->formGetWidget();
 
         if ($widget === null) {
@@ -90,11 +90,7 @@ trait ManagesViewRecords
 
         $posted = (array) $widget->getSaveData();
 
-        if ($model->shouldTranslate()) {
-            $fields = array_diff_key($fields, array_flip($model->getTranslatableAttributes()));
-        }
-
-        foreach ($fields as $field => $attribute) {
+        foreach ($model::VIEW_FIELDS as $field => $attribute) {
             if (array_key_exists($field, $posted) && $model::normalizeViewValue($posted[$field]) !== $model::normalizeViewValue($model->getAttribute($attribute))) {
                 return true;
             }
@@ -108,6 +104,8 @@ trait ManagesViewRecords
      */
     public function update_onSave(int|string|null $recordId = null, ?string $context = null): mixed
     {
+        $this->requireFormPermission('modelUpdate');
+
         $redirect = $this->asExtension('FormController')->update_onSave($recordId, $context);
 
         if ($redirect !== null || $this->detachedBySave) {
@@ -212,14 +210,21 @@ trait ManagesViewRecords
     {
         $this->requireFormPermission('modelPreview');
 
-        $widget = $this->formGetWidget() ?? throw new ApplicationException(trans('backend::lang.page.access_denied.label'));
-        $model = $widget->model;
+        $permission = match ($this->action) {
+            'create' => 'modelCreate',
+            'update' => 'modelUpdate',
+            default => throw new ApplicationException(trans('backend::lang.page.access_denied.label')),
+        };
+        $this->requireFormPermission($permission);
 
-        if ((! $model instanceof Template && ! $model instanceof Layout) || ! in_array($this->action, ['create', 'update'], true)) {
-            throw new ApplicationException(trans('backend::lang.page.access_denied.label'));
+        // Winter dispatches controller AJAX handlers before initializing the page action's widgets.
+        $this->pageAction();
+        if ($this->fatalError) {
+            throw new ApplicationException($this->fatalError);
         }
 
-        $this->requireFormPermission($model->exists ? 'modelUpdate' : 'modelCreate');
+        $widget = $this->formGetWidget() ?? throw new ApplicationException(trans('backend::lang.page.access_denied.label'));
+        $model = $widget->model;
 
         $widget->setFormValues();
 
@@ -253,6 +258,13 @@ trait ManagesViewRecords
             'html' => $pdf ? null : $preview,
             'pageSize' => $this->previewPageSize($model),
         ]);
+    }
+
+    public function create_onSave(?string $context = null): mixed
+    {
+        $this->requireFormPermission('modelCreate');
+
+        return $this->asExtension('FormController')->create_onSave($context);
     }
 
     public function update_onDuplicate(int|string $recordId): RedirectResponse

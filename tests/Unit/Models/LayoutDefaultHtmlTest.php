@@ -45,9 +45,10 @@ describe('Default layout HTML', function () {
 
     it('puts the local file of the background image on the body for the PDF', function () {
         $layout = ($this->withBackground)();
+        $image = $layout->background_img;
 
         expect(($this->loadLayout)($layout))
-            ->toContain("<body style=\"background: url('" . $this->uploads . '/' . $layout->background_img->getDiskPath() . "')");
+            ->toContain("<body style=\"background: url('" . $image->getDisk()->path($image->getDiskPath()) . "')");
     });
 
     it('keeps the URL of a background outside the dompdf chroot', function () {

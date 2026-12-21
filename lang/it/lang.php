@@ -58,7 +58,7 @@ return [
         'edit_template' => 'Modifica modello',
         'not_found' => 'Nessun modello registrato con il codice :code.',
         'view_follows' => 'Questo è il template predefinito del plugin, quindi gli aggiornamenti del plugin lo modificano. Quando salvi le tue modifiche, smettono di farlo.',
-        'view_follows_translation' => 'Questo è il template predefinito del plugin, quindi gli aggiornamenti del plugin lo modificano. Su questo sito titolo e contenuto vengono salvati come traduzione; qualsiasi altra modifica interrompe gli aggiornamenti.',
+        'view_follows_translation' => 'Questo è il template predefinito del plugin, quindi gli aggiornamenti del plugin lo modificano. Le traduzioni salvate conservano titolo e contenuto per le altre lingue; qualsiasi altra modifica interrompe gli aggiornamenti.',
         'view_detached' => 'Questo template contiene le tue modifiche, quindi gli aggiornamenti del plugin non lo modificano più.',
     ],
     'layouts' => [
@@ -72,7 +72,7 @@ return [
         'edit_layout' => 'Modifica layout',
         'not_found' => 'Nessun layout registrato con il codice :code.',
         'view_follows' => 'Questo è il layout predefinito del plugin, quindi gli aggiornamenti del plugin lo modificano. Quando salvi le tue modifiche, smettono di farlo.',
-        'view_follows_translation' => 'Questo è il layout predefinito del plugin, quindi gli aggiornamenti del plugin lo modificano. Su questo sito HTML, CSS e testo dei numeri di pagina vengono salvati come traduzione; qualsiasi altra modifica interrompe gli aggiornamenti.',
+        'view_follows_translation' => 'Questo è il layout predefinito del plugin, quindi gli aggiornamenti del plugin lo modificano. Le traduzioni salvate conservano HTML, CSS e testo dei numeri di pagina per le altre lingue; qualsiasi altra modifica interrompe gli aggiornamenti.',
         'view_detached' => 'Questo layout contiene le tue modifiche, quindi gli aggiornamenti del plugin non lo modificano più.',
         'delete_in_use' => '{1} Questo layout non può essere eliminato perché lo usa il modello :templates. Assegnagli prima un altro layout.|[2,*] Questo layout non può essere eliminato perché lo usano questi modelli: :templates. Assegna loro prima un altro layout.',
         'used_by' => 'Usato da',

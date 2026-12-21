@@ -44,13 +44,13 @@ class ExportTemplates
         $this->missingBackgrounds = [];
 
         /** @var Collection<int, Template> $templates */
-        $templates = Template::with('translations')
+        $templates = self::withOptionalTranslations(Template::query())
             ->when($codes !== [], fn ($query) => $query->whereIn('code', $codes))
             ->orderBy('code')
             ->get();
 
         /** @var Collection<int, Layout> $layouts */
-        $layouts = Layout::with(['translations', 'background_img'])
+        $layouts = self::withOptionalTranslations(Layout::query()->with('background_img'))
             ->when($codes !== [], fn ($query) => $query->whereIn('code', $codes)->orWhereIn('id', $templates->pluck('layout_id')->filter()))
             ->orderBy('code')
             ->get();
@@ -85,12 +85,12 @@ class ExportTemplates
      */
     protected function layout(Layout $layout): array
     {
-        return [
+        return $layout->inDefaultLocale(fn (): array => [
             'code' => $layout->code,
             ...$layout->only(self::LAYOUT_FIELDS),
             'translations' => $this->translations($layout),
             'background' => $this->background($layout),
-        ];
+        ]);
     }
 
     /**
@@ -124,12 +124,12 @@ class ExportTemplates
      */
     protected function template(Template $template): array
     {
-        return [
+        return $template->inDefaultLocale(fn (): array => [
             'code' => $template->code,
             ...$template->only(self::TEMPLATE_FIELDS),
             'layout' => $this->layoutCodes[$template->layout_id] ?? null,
             'translations' => $this->translations($template),
-        ];
+        ]);
     }
 
     /**
@@ -139,16 +139,47 @@ class ExportTemplates
     {
         $translations = [];
 
-        foreach (array_diff($model->getTranslatedLocales(), [$model->getTranslatableDefault()]) as $locale) {
-            foreach ($model->getTranslatableAttributes() as $attribute) {
-                $value = $model->getTranslation($attribute, $locale, false);
+        if (! $model->shouldTranslate() || ! $model->methodExists('getAttributeTranslated')) {
+            return $translations;
+        }
 
-                if ($value !== null) {
+        $attributes = $model->methodExists('getTranslatableAttributes')
+            ? $model->getTranslatableAttributes()
+            : ($model->translatable ?? []);
+
+        foreach (array_diff($model->getTranslatedLocales(), [$model->getTranslatableDefault()]) as $locale) {
+            foreach ($attributes as $attribute) {
+                if ($model->methodExists('setTranslatableUseFallback')) {
+                    $model->setTranslatableUseFallback(false);
+                }
+
+                $value = $model->getAttributeTranslated($attribute, $locale);
+
+                if ($model->methodExists('setTranslatableUseFallback')) {
+                    $model->setTranslatableUseFallback(true);
+                }
+
+                if ($value !== null && $value !== '') {
                     $translations[$locale][$attribute] = $value;
                 }
             }
         }
 
         return $translations;
+    }
+
+    /**
+     * @param  \Winter\Storm\Database\Builder<Template|Layout>  $query
+     * @return \Winter\Storm\Database\Builder<Template|Layout>
+     */
+    protected static function withOptionalTranslations($query)
+    {
+        $probe = $query->getModel();
+
+        if ($probe->shouldTranslate() && $probe->methodExists('translations')) {
+            return $query->with('translations');
+        }
+
+        return $query;
     }
 }

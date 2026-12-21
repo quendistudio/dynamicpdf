@@ -12,6 +12,18 @@ trait ValidatesContent
 {
     public const CODE_FORMAT = 'regex:#^[\w.:/-]+$#';
 
+    protected bool $validatingForcedSave = false;
+
+    public function saveFromView(): bool
+    {
+        $this->validatingForcedSave = true;
+        try {
+            return $this->forceSave();
+        } finally {
+            $this->validatingForcedSave = false;
+        }
+    }
+
     /**
      * A code stored before the format rule existed is exempt: the form offers the field only on
      * create, so rejecting it later would block every edit of that row.
@@ -19,18 +31,27 @@ trait ValidatesContent
     protected function exemptStoredCodeFromFormat(): void
     {
         if ($this->exists && ! $this->isDirty('code')) {
-            $this->removeValidationRule('code', 'regex');
+            $codeRules = $this->rules['code'] ?? [];
+
+            if (! is_array($codeRules)) {
+                $codeRules = explode('|', (string) $codeRules);
+            }
+
+            $this->rules['code'] = array_values(array_filter(
+                $codeRules,
+                fn ($rule): bool => $rule !== 'regex' && ! (is_string($rule) && str_starts_with($rule, 'regex:')),
+            ));
         }
     }
 
     /**
-     * October runs beforeValidate on forceSave() too, so the view sync is skipped explicitly.
+     * Storm runs beforeValidate even on forceSave() when syncing trusted view files.
      *
      * @return array<string, string>
      */
     protected function twigSyntaxErrors(): array
     {
-        if ($this->validationForced || ! $this->content_html || ! $this->isDirty('content_html')) {
+        if ($this->validatingForcedSave || ! $this->content_html || ! $this->isDirty('content_html')) {
             return [];
         }
 

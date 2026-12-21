@@ -12,8 +12,6 @@ use Twig\TwigFunction;
 describe('Twig environment', function () {
     afterEach(function () {
         Event::forget('cms.theme.getActiveTheme');
-        Event::forget('cms.extendTwig');
-        Event::forget('system.extendTwig');
         Theme::resetCache();
         app()->forgetInstance('twig.environment');
     });
@@ -40,8 +38,10 @@ describe('Twig environment', function () {
         Event::listen('cms.theme.getActiveTheme', fn (): string => 'demo');
         Theme::resetCache();
         (new ReflectionProperty(Controller::class, 'instance'))->setValue(null, null);
-        Event::listen('cms.extendTwig', function (Environment $twig): void {
+        app()->extend('twig.environment.cms', function (Environment $twig): Environment {
             $twig->addFunction(new TwigFunction('current_controller', fn (): string => get_debug_type(Controller::getController())));
+
+            return $twig;
         });
         $template = $this->createTemplate(['content_html' => '{{ current_controller() }}']);
 
@@ -80,7 +80,7 @@ describe('Twig environment', function () {
         $layout = $this->createLayout();
         $this->createTemplate(['code' => 'acme::pdf.invoice', 'layout_id' => $layout->id]);
         $environments = 0;
-        Event::listen('cms.extendTwig', function () use (&$environments) {
+        app()->resolving('twig.environment.cms', function () use (&$environments): void {
             $environments++;
         });
 
@@ -91,8 +91,10 @@ describe('Twig environment', function () {
 
     it('renders through the system environment when no theme is active', function () {
         $this->activateTheme(null);
-        Event::listen('system.extendTwig', function (Environment $twig): void {
+        app()->extend('twig.environment', function (Environment $twig): Environment {
             $twig->addFunction(new TwigFunction('probe', fn (): string => 'system twig'));
+
+            return $twig;
         });
         $template = $this->createTemplate(['content_html' => '{{ probe() }}']);
 
@@ -100,11 +102,11 @@ describe('Twig environment', function () {
     });
 
     it('falls back to the system environment when the theme lookup throws', function () {
-        config(['cms.active_theme' => '']);
-        Theme::resetCache();
         $template = $this->createTemplate(['content_html' => "{{ '**bold**'|md }}"]);
+        Event::listen('cms.theme.getActiveTheme', fn () => throw new RuntimeException('Theme unavailable'));
+        Theme::resetCache();
 
-        expect(app('dynamicpdf')->parseTemplate($template))->toBe('<p><strong>bold</strong></p>');
+        expect(trim(app('dynamicpdf')->parseTemplate($template)))->toBe('<p><strong>bold</strong></p>');
     });
 
     it('reports a CMS rendering error instead of retrying with the system environment', function () {

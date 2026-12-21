@@ -1,0 +1,38 @@
+<?php
+
+require __DIR__ . '/compat.php';
+
+chdir(__DIR__);
+
+require __DIR__ . '/bootstrap.php';
+
+$pest = __DIR__ . '/vendor/bin/pest';
+$argv = $_SERVER['argv'];
+$argv[0] = $pest;
+
+$hasConfiguration = false;
+$hasTestDirectory = false;
+
+foreach ($argv as $argument) {
+    if ($argument === '-c' || str_starts_with($argument, '--configuration')) {
+        $hasConfiguration = true;
+    }
+
+    if (str_starts_with($argument, '--test-directory')) {
+        $hasTestDirectory = true;
+    }
+}
+
+if (! $hasConfiguration) {
+    $argv[] = '--configuration';
+    $argv[] = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'phpunit.xml';
+}
+
+if (! $hasTestDirectory) {
+    $argv[] = '--test-directory=.';
+}
+
+$_SERVER['argv'] = $argv;
+$_SERVER['argc'] = count($argv);
+
+require $pest;

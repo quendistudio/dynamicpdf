@@ -10,6 +10,10 @@ use System\Models\File;
 
 describe('dynamicpdf:export and dynamicpdf:import', function () {
     beforeEach(function () {
+        if (! class_exists('Winter\Translate\Classes\Translator')) {
+            $this->markTestSkipped('Winter.Translate is not installed');
+        }
+
         $this->enableTranslation('de');
 
         $this->directory = $this->temporaryDirectory('export');
@@ -27,9 +31,9 @@ describe('dynamicpdf:export and dynamicpdf:import', function () {
             'content_css' => '@color: #123456; p { color: @color; }',
             'page_numbers' => 'bottom-right',
         ]);
-        $layout->setTranslation('content_html', 'de', '<html><head><style>{{ css|raw }}</style></head><body style="background: url(\'{{ background_img }}\')">DE-LAYOUT {{ content_html|raw }}</body></html>');
         $layout->setAttribute('background_img', $background);
         $layout->save();
+        $this->setTranslatedAttribute($layout, 'content_html', 'de', '<html><head><style>{{ css|raw }}</style></head><body style="background: url(\'{{ background_img }}\')">DE-LAYOUT {{ content_html|raw }}</body></html>');
 
         $template = $this->createTemplate([
             'code' => 'acme::pdf.invoice',
@@ -37,8 +41,7 @@ describe('dynamicpdf:export and dynamicpdf:import', function () {
             'sample_data' => '{"customer": "Ada"}',
             'layout_id' => $layout->id,
         ]);
-        $template->setTranslation('content_html', 'de', '<p>DE-BODY {{ customer }}</p>');
-        $template->save();
+        $this->setTranslatedAttribute($template, 'content_html', 'de', '<p>DE-BODY {{ customer }}</p>');
 
         $this->render = function (?string $locale = null): string {
             $template = $this->findTemplate('acme::pdf.invoice');
@@ -89,8 +92,7 @@ describe('dynamicpdf:export and dynamicpdf:import', function () {
 
         $template = $this->findTemplate('acme::pdf.invoice');
         $template->content_html = '<p>EDITED</p>';
-        $template->setTranslation('content_html', 'de', '<p>DE-EDITED</p>');
-        $template->save();
+        $this->setTranslatedAttribute($template, 'content_html', 'de', '<p>DE-EDITED</p>');
         $oldFile = $this->uploads . '/' . $this->findLayout('acme::pdf.layouts.base')->background_img->getDiskPath();
 
         ($this->import)();
@@ -105,7 +107,7 @@ describe('dynamicpdf:export and dynamicpdf:import', function () {
 
         expect(Artisan::output())->toContain('updated')
             ->and($template->content_html)->toBe('<p>EN-BODY {{ customer }}</p>')
-            ->and($template->getTranslation('content_html', 'de', false))->toBe('<p>DE-BODY {{ customer }}</p>')
+            ->and($this->translatedAttribute($template, 'content_html', 'de'))->toBe('<p>DE-BODY {{ customer }}</p>')
             ->and(File::where('attachment_type', Layout::class)->count())->toBe(1)
             ->and(file_exists($oldFile))->toBeFalse();
     });
@@ -165,7 +167,8 @@ describe('dynamicpdf:export and dynamicpdf:import', function () {
             ->and(Layout::query()->count())->toBe(0);
     });
 
-    it('rolls back the whole import and its background files when one record is invalid', function (Closure $change, string $error) {
+    it('rolls back the whole import and its background files when one record is invalid', function (array $case) {
+        [$change, $error] = $case;
         ($this->exportAndWipe)($change);
 
         expect(($this->import)())->toBe(1)
@@ -174,16 +177,16 @@ describe('dynamicpdf:export and dynamicpdf:import', function () {
             ->and(File::query()->count())->toBe(0)
             ->and(Filesystem::allFiles($this->uploads))->toBe([]);
     })->with([
-        'invalid Twig' => [fn (array $payload) => data_set($payload, 'templates.0.content_html', '<p>{% if %}</p>'), 'acme::pdf.invoice'],
-        'invalid Twig in a translation' => [fn (array $payload) => data_set($payload, 'templates.0.translations.de.content_html', '<p>{% if %}</p>'), 'de translation is invalid'],
-        'too long translated title' => [fn (array $payload) => data_set($payload, 'templates.0.translations.de.title', str_repeat('a', 256)), 'de translation is invalid'],
-        'background with a non-image extension' => [fn (array $payload) => data_set($payload, 'layouts.0.background.file_name', 'bg.php'), 'must be a jpg'],
-        'background content not matching its extension' => [fn (array $payload) => data_set($payload, 'layouts.0.background.file_name', 'bg.gif'), 'not image/gif'],
-        'empty background' => [fn (array $payload) => data_set($payload, 'layouts.0.background', []), 'invalid structure'],
-        'duplicate codes' => [function (array $payload) {
+        'invalid Twig' => [[fn (array $payload) => data_set($payload, 'templates.0.content_html', '<p>{% if %}</p>'), 'acme::pdf.invoice']],
+        'invalid Twig in a translation' => [[fn (array $payload) => data_set($payload, 'templates.0.translations.de.content_html', '<p>{% if %}</p>'), 'de translation is invalid']],
+        'too long translated title' => [[fn (array $payload) => data_set($payload, 'templates.0.translations.de.title', str_repeat('a', 256)), 'de translation is invalid']],
+        'background with a non-image extension' => [[fn (array $payload) => data_set($payload, 'layouts.0.background.file_name', 'bg.php'), 'must be a jpg']],
+        'background content not matching its extension' => [[fn (array $payload) => data_set($payload, 'layouts.0.background.file_name', 'bg.gif'), 'not image/gif']],
+        'empty background' => [[fn (array $payload) => data_set($payload, 'layouts.0.background', []), 'invalid structure']],
+        'duplicate codes' => [[function (array $payload) {
             $payload['templates'][] = $payload['templates'][0];
 
             return $payload;
-        }, 'duplicate'],
+        }, 'duplicate']],
     ]);
 });

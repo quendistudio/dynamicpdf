@@ -58,7 +58,7 @@ return [
         'edit_template' => 'Modifier le modèle',
         'not_found' => 'Impossible de trouver un modèle enregistré avec le code :code.',
         'view_follows' => 'Ceci est le modèle par défaut du plugin, ses mises à jour le modifient donc. Dès que vous enregistrez vos propres modifications, elles s\'arrêtent.',
-        'view_follows_translation' => 'Ceci est le modèle par défaut du plugin, ses mises à jour le modifient donc. Sur ce site, le titre et le contenu sont enregistrés comme traduction ; toute autre modification arrête les mises à jour.',
+        'view_follows_translation' => 'Ceci est le modèle par défaut du plugin, ses mises à jour le modifient donc. Les traductions enregistrées conservent le titre et le contenu pour les autres langues ; toute autre modification arrête les mises à jour.',
         'view_detached' => 'Ce modèle contient vos modifications, les mises à jour du plugin ne le modifient donc plus.',
     ],
     'layouts' => [
@@ -72,7 +72,7 @@ return [
         'edit_layout' => 'Modifier la maquette',
         'not_found' => 'Impossible de trouver une maquette enregistrée avec le code :code.',
         'view_follows' => 'Ceci est la maquette par défaut du plugin, ses mises à jour la modifient donc. Dès que vous enregistrez vos propres modifications, elles s\'arrêtent.',
-        'view_follows_translation' => 'Ceci est la maquette par défaut du plugin, ses mises à jour la modifient donc. Sur ce site, le HTML, le CSS et le texte des numéros de page sont enregistrés comme traduction ; toute autre modification arrête les mises à jour.',
+        'view_follows_translation' => 'Ceci est la maquette par défaut du plugin, ses mises à jour la modifient donc. Les traductions enregistrées conservent le HTML, le CSS et le texte des numéros de page pour les autres langues ; toute autre modification arrête les mises à jour.',
         'view_detached' => 'Cette maquette contient vos modifications, les mises à jour du plugin ne la modifient donc plus.',
         'delete_in_use' => '{1} Cette maquette ne peut pas être supprimée car le modèle :templates l\'utilise. Attribuez-lui d\'abord une autre maquette.|[2,*] Cette maquette ne peut pas être supprimée car ces modèles l\'utilisent : :templates. Attribuez-leur d\'abord une autre maquette.',
         'used_by' => 'Utilisée par',

@@ -18,7 +18,7 @@ use Throwable;
  */
 trait FollowsView
 {
-    use TranslatableFallback;
+    use SupportsModelTranslation;
 
     protected bool $viewReadFailed = false;
 
@@ -181,14 +181,9 @@ trait FollowsView
         FailureLog::instance()->logOnce(static::class, $this->code, "Quendistudio.DynamicPDF could not read the view of {$this->code}: {$e->getMessage()}", $e);
     }
 
-    public function isTranslatableEnabled(): bool
-    {
-        return (bool) config('multisite.features.quendistudio_dynamicpdf_template', false);
-    }
-
     public function fillFromLocalizedView(?string $locale): void
     {
-        if (! $locale || ! $this->isTranslatableEnabled() || $this->isCustomised()) {
+        if (! $locale || $this->isCustomised()) {
             return;
         }
 
@@ -226,28 +221,6 @@ trait FollowsView
         }
 
         return null;
-    }
-
-    /**
-     * @template TReturn
-     *
-     * @param  callable(): TReturn  $callback
-     * @return TReturn
-     */
-    public function inDefaultLocale(callable $callback): mixed
-    {
-        if (! $this->shouldTranslate()) {
-            return $callback();
-        }
-
-        $locale = $this->getLocale();
-        $this->setLocale($this->getTranslatableDefault());
-
-        try {
-            return $callback();
-        } finally {
-            $this->setLocale($locale);
-        }
     }
 
     /**

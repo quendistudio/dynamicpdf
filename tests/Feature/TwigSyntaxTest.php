@@ -15,7 +15,6 @@ use Twig\TwigFunction;
 describe('Twig syntax', function () {
     afterEach(function () {
         Event::forget('cms.theme.getActiveTheme');
-        Event::forget('cms.extendTwig');
         Theme::resetCache();
         app()->forgetInstance('twig.environment');
     });
@@ -26,8 +25,10 @@ describe('Twig syntax', function () {
 
     it('accepts filters the CMS registers on the environment the PDF renders with', function () {
         Event::listen('cms.theme.getActiveTheme', fn (): string => 'demo');
-        Event::listen('cms.extendTwig', function (Environment $twig): void {
+        app()->extend('twig.environment.cms', function (Environment $twig): Environment {
             $twig->addFilter(new TwigFilter('pdf_test_money', fn ($value): string => (string) $value));
+
+            return $twig;
         });
         Theme::resetCache();
 
@@ -41,7 +42,7 @@ describe('Twig syntax', function () {
         $template = $this->createTemplate();
 
         $this->saveTemplateForm($template->id, ['title' => 'Invoice', 'content_html' => '<p>{{ foo </p>'])
-            ->assertStatus(422)
+            ->assertStatus(406)
             ->assertSee('line 1', false);
 
         expect(DB::table('quendistudio_dynamicpdf_pdf_templates')->where('id', $template->id)->value('content_html'))->toBe('<p>Test content</p>');
@@ -91,8 +92,10 @@ describe('Twig syntax', function () {
     it('logs a failure Twig wraps while rendering the HTML preview', function () {
         actingAsPdfManager();
         Event::listen('cms.theme.getActiveTheme', fn (): string => 'demo');
-        Event::listen('cms.extendTwig', function (Environment $twig): void {
+        app()->extend('twig.environment.cms', function (Environment $twig): Environment {
             $twig->addFunction(new TwigFunction('pdf_test_fail', fn () => throw new RuntimeException('database gone')));
+
+            return $twig;
         });
         Theme::resetCache();
         $template = $this->createTemplate(['content_html' => '{{ pdf_test_fail() }}']);

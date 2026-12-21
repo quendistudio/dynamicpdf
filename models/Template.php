@@ -40,6 +40,8 @@ use Quendistudio\DynamicPDF\Traits\ValidatesContent;
  */
 class Template extends Model
 {
+    public $implement = ['@Winter.Translate.Behaviors.TranslatableModel'];
+
     use Duplicates;
     use FollowsView;
     use HasRevisions;

@@ -58,7 +58,7 @@ return [
         'edit_template' => 'Edytuj szablon',
         'not_found' => 'Nie znaleziono zarejestrowanego szablonu o kodzie :code.',
         'view_follows' => 'To domyślny szablon z pluginu, więc aktualizacje pluginu go zmieniają. Gdy zapiszesz własne zmiany, przestanie je dostawać.',
-        'view_follows_translation' => 'To domyślny szablon z pluginu, więc aktualizacje pluginu go zmieniają. W tej witrynie tytuł i treść zapisują się jako tłumaczenie; zmiana czegokolwiek innego wyłączy aktualizacje.',
+        'view_follows_translation' => 'To domyślny szablon z pluginu, więc aktualizacje pluginu go zmieniają. Zapisane tłumaczenia przechowują tytuł i treść dla innych języków; zmiana czegokolwiek innego wyłączy aktualizacje.',
         'view_detached' => 'Ten szablon ma Twoje zmiany, więc aktualizacje pluginu go nie zmieniają.',
     ],
     'layouts' => [
@@ -72,7 +72,7 @@ return [
         'edit_layout' => 'Edytuj układ',
         'not_found' => 'Nie znaleziono zarejestrowanego układu o kodzie :code.',
         'view_follows' => 'To domyślny układ z pluginu, więc aktualizacje pluginu go zmieniają. Gdy zapiszesz własne zmiany, przestanie je dostawać.',
-        'view_follows_translation' => 'To domyślny układ z pluginu, więc aktualizacje pluginu go zmieniają. W tej witrynie HTML, CSS i tekst numerów stron zapisują się jako tłumaczenie; zmiana czegokolwiek innego wyłączy aktualizacje.',
+        'view_follows_translation' => 'To domyślny układ z pluginu, więc aktualizacje pluginu go zmieniają. Zapisane tłumaczenia przechowują HTML, CSS i tekst numerów stron dla innych języków; zmiana czegokolwiek innego wyłączy aktualizacje.',
         'view_detached' => 'Ten układ ma Twoje zmiany, więc aktualizacje pluginu go nie zmieniają.',
         'delete_in_use' => '{1} Tego układu nie można usunąć, ponieważ używa go szablon :templates. Najpierw przypisz mu inny układ.|[2,*] Tego układu nie można usunąć, ponieważ używają go szablony: :templates. Najpierw przypisz im inny układ.',
         'used_by' => 'Używany przez',

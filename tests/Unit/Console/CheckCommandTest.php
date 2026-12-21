@@ -22,21 +22,20 @@ describe('dynamicpdf:check', function () {
     });
 
     it('fails when the missing font directory cannot be created', function () {
-        if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
-            $this->markTestSkipped('root can write into an unwritable directory');
-        }
-
-        $parent = sys_get_temp_dir() . '/dynamicpdf-readonly-' . uniqid();
-        mkdir($parent, 0555);
+        $parent = $this->temporaryDirectory('fonts');
+        chmod($parent, 0555);
 
         try {
+            if (is_writable($parent)) {
+                $this->markTestSkipped('This runtime does not make the test directory read-only with chmod.');
+            }
+
             config(['dompdf.options.font_dir' => $parent . '/fonts']);
 
             expect(Artisan::call('dynamicpdf:check'))->toBe(1)
                 ->and(Artisan::output())->toContain('FAIL');
         } finally {
             chmod($parent, 0755);
-            rmdir($parent);
         }
     });
 

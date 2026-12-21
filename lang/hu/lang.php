@@ -58,7 +58,7 @@ return [
         'edit_template' => 'Sablon szerkesztése',
         'not_found' => 'Nem található :code kódú regisztrált sablon.',
         'view_follows' => 'Ez a bővítmény alapértelmezett sablonja, ezért a bővítmény frissítései módosítják. Amint elmenti a saját módosításait, ez megszűnik.',
-        'view_follows_translation' => 'Ez a bővítmény alapértelmezett sablonja, ezért a bővítmény frissítései módosítják. Ezen a webhelyen a cím és a tartalom fordításként mentődik; bármely más módosítás leállítja a frissítéseket.',
+        'view_follows_translation' => 'Ez a bővítmény alapértelmezett sablonja, ezért a bővítmény frissítései módosítják. A mentett fordítások más nyelvekre tárolják a címet és a tartalmat; bármely más módosítás leállítja a frissítéseket.',
         'view_detached' => 'Ez a sablon az Ön módosításait tartalmazza, ezért a bővítmény frissítései már nem módosítják.',
     ],
     'layouts' => [
@@ -72,7 +72,7 @@ return [
         'edit_layout' => 'Elrendezés szerkesztése',
         'not_found' => 'Nem található :code kódú regisztrált elrendezés.',
         'view_follows' => 'Ez a bővítmény alapértelmezett elrendezése, ezért a bővítmény frissítései módosítják. Amint elmenti a saját módosításait, ez megszűnik.',
-        'view_follows_translation' => 'Ez a bővítmény alapértelmezett elrendezése, ezért a bővítmény frissítései módosítják. Ezen a webhelyen a HTML, a CSS és az oldalszámok szövege fordításként mentődik; bármely más módosítás leállítja a frissítéseket.',
+        'view_follows_translation' => 'Ez a bővítmény alapértelmezett elrendezése, ezért a bővítmény frissítései módosítják. A mentett fordítások más nyelvekre tárolják a HTML-t, a CSS-t és az oldalszámok szövegét; bármely más módosítás leállítja a frissítéseket.',
         'view_detached' => 'Ez az elrendezés az Ön módosításait tartalmazza, ezért a bővítmény frissítései már nem módosítják.',
         'delete_in_use' => '{1} Ez az elrendezés nem törölhető, mert a(z) :templates sablon használja. Előbb rendeljen hozzá másik elrendezést.|[2,*] Ez az elrendezés nem törölhető, mert ezek a sablonok használják: :templates. Előbb rendeljen hozzájuk másik elrendezést.',
         'used_by' => 'Használja',

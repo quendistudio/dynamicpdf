@@ -52,7 +52,7 @@ class TemplateRenderer
     {
         $data = array_merge($this->withoutReserved($this->registeredVariables()), $data);
 
-        foreach (Event::fire(Events::BEFORE_RENDER, [$pdf, $model, $data]) ?? [] as $extra) {
+        foreach (Event::dispatch(Events::BEFORE_RENDER, [$pdf, $model, $data]) ?? [] as $extra) {
             if (is_array($extra)) {
                 $data = array_merge($data, $this->withoutReserved($extra));
             }

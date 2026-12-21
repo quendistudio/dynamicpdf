@@ -58,7 +58,7 @@ return [
         'edit_template' => 'Sjabloon bewerken',
         'not_found' => 'Geen geregistreerd sjabloon gevonden met de code :code.',
         'view_follows' => 'Dit is de standaardsjabloon van de plugin, dus plugin-updates wijzigen hem. Zodra u eigen wijzigingen opslaat, stopt dat.',
-        'view_follows_translation' => 'Dit is de standaardsjabloon van de plugin, dus plugin-updates wijzigen hem. Op deze site worden titel en inhoud als vertaling opgeslagen; elke andere wijziging stopt de updates.',
+        'view_follows_translation' => 'Dit is de standaardsjabloon van de plugin, dus plugin-updates wijzigen hem. Opgeslagen vertalingen bewaren titel en inhoud voor andere talen; elke andere wijziging stopt de updates.',
         'view_detached' => 'Deze sjabloon bevat uw wijzigingen, dus plugin-updates wijzigen hem niet meer.',
     ],
     'layouts' => [
@@ -72,7 +72,7 @@ return [
         'edit_layout' => 'Lay-out bewerken',
         'not_found' => 'Geen geregistreerde lay-out gevonden met de code :code.',
         'view_follows' => 'Dit is de standaardlayout van de plugin, dus plugin-updates wijzigen hem. Zodra u eigen wijzigingen opslaat, stopt dat.',
-        'view_follows_translation' => 'Dit is de standaardlayout van de plugin, dus plugin-updates wijzigen hem. Op deze site worden HTML, CSS en de tekst van de paginanummers als vertaling opgeslagen; elke andere wijziging stopt de updates.',
+        'view_follows_translation' => 'Dit is de standaardlayout van de plugin, dus plugin-updates wijzigen hem. Opgeslagen vertalingen bewaren HTML, CSS en de tekst van de paginanummers voor andere talen; elke andere wijziging stopt de updates.',
         'view_detached' => 'Deze layout bevat uw wijzigingen, dus plugin-updates wijzigen hem niet meer.',
         'delete_in_use' => '{1} Deze lay-out kan niet worden verwijderd omdat het sjabloon :templates hem gebruikt. Wijs het eerst een andere lay-out toe.|[2,*] Deze lay-out kan niet worden verwijderd omdat deze sjablonen hem gebruiken: :templates. Wijs ze eerst een andere lay-out toe.',
         'used_by' => 'Gebruikt door',

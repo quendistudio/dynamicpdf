@@ -4,6 +4,7 @@ namespace Quendistudio\DynamicPDF\Classes;
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
+use Winter\Storm\Filesystem\PathResolver;
 
 class PDFAsset
 {
@@ -60,8 +61,8 @@ class PDFAsset
             return null;
         }
 
-        $file = base_path($path);
+        $file = PathResolver::standardize(base_path($path));
 
-        return str_starts_with($file, plugins_path() . DIRECTORY_SEPARATOR) && is_file($file) ? $file : null;
+        return str_starts_with($file, PathResolver::standardize(plugins_path()) . DIRECTORY_SEPARATOR) && is_file($file) ? $file : null;
     }
 }

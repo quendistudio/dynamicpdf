@@ -28,17 +28,16 @@ describe('SyncTemplates', function () {
     it('keeps and reports templates that are no longer registered, with their translations', function () {
         $this->enableTranslation('de');
         $orphan = $this->createTemplate(['code' => 'gone::pdf.stale', 'is_custom' => false]);
-        $orphan->setTranslation('content_html', 'de', '<p>Übersetzt</p>');
-        $orphan->save();
+        $this->setTranslatedAttribute($orphan, 'content_html', 'de', '<p>Übersetzt</p>');
         $sync = new SyncTemplates;
 
         $sync->handle();
 
         expect(Template::whereCode('gone::pdf.stale')->value('id'))->toBe($orphan->id)
-            ->and($this->findTemplate('gone::pdf.stale')->getTranslation('content_html', 'de', false))->toBe('<p>Übersetzt</p>')
+            ->and($this->translatedAttribute($this->findTemplate('gone::pdf.stale'), 'content_html', 'de'))->toBe('<p>Übersetzt</p>')
             ->and($sync->orphanedTemplates())->toBe(['gone::pdf.stale'])
             ->and($sync->report()['deleted'])->toBe([]);
-    });
+    })->skip(fn () => ! class_exists('Winter\Translate\Classes\Translator'), 'Winter.Translate is not installed');
 
     it('deletes unregistered templates only when pruning, also with nothing registered', function (bool $registered) {
         if (! $registered) {
@@ -273,5 +272,5 @@ describe('SyncTemplates', function () {
         $sync->handle();
 
         expect($sync->report()['updated'])->toBe([]);
-    })->with(['template', 'layout']);
+    })->with([['template'], ['layout']]);
 });

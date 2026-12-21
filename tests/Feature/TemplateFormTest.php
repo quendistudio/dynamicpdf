@@ -28,21 +28,22 @@ describe('Form buttons', function () {
         $html = $this->get(Backend::url("quendistudio/dynamicpdf/{$definition}/update/{$record->id}"))->assertOk()->getContent();
 
         expect($html)->toContain('data-change-monitor')
-            ->toContain('data-request-before-update="$(this).trigger(\'unchange.oc.changeMonitor\')"')
+            ->toContain('data-request-before-update="$el.trigger(\'unchange.oc.changeMonitor\')"')
             ->toContain('data-request="onDuplicate"')
             ->toContain('data-handler="onPreviewUnsaved"');
-    })->with(['templates', 'layouts']);
+    })->with([['templates'], ['layouts']]);
 
     it('asks before Cancel or Duplicate leaves unsaved changes and always before Duplicate', function (string $definition) {
         actingAsPdfManager();
         $record = $definition === 'templates' ? $this->createTemplate(['title' => 'Invoice']) : $this->createLayout(['name' => 'Invoice']);
-        $message = fn (string $key, array $replace = []): string => (string) json_encode(trans("quendistudio.dynamicpdf::lang.templates.{$key}", $replace));
-        $branches = fn (string $unsaved, string $saved): string => e("form.hasClass('oc-data-changed') ? {$unsaved} : {$saved}; if (!message) return; oc.confirmPromise(message)");
+        $message = fn (string $key, array $replace = []): string => e(trans("quendistudio.dynamicpdf::lang.templates.{$key}", $replace));
 
         expect($this->get(Backend::url("quendistudio/dynamicpdf/{$definition}/update/{$record->id}"))->assertOk()->getContent())
-            ->toContain($branches($message('cancel_unsaved'), 'null'))
-            ->toContain($branches($message('duplicate_unsaved'), $message('duplicate_confirm', ['name' => 'Invoice'])));
-    })->with(['templates', 'layouts']);
+            ->toContain('data-window-close-confirm="true"')
+            ->toContain('data-request-confirm="' . $message('duplicate_confirm', ['name' => 'Invoice']) . '"')
+            ->toContain('data-confirm-unsaved="' . $message('duplicate_unsaved') . '"')
+            ->toContain("this.form.classList.contains('oc-data-changed') ? this.dataset.confirmUnsaved : this.dataset.requestConfirm");
+    })->with([['templates'], ['layouts']]);
 
     it('speaks the backend language in the save flash and the form buttons', function () {
         actingAsPdfManager();
@@ -117,7 +118,7 @@ describe('Editor suggestions', function () {
             'Template' => ['sample_data' => '{"invoice": {"total": 10}}'],
             'fields' => ['_variables'],
         ], [
-            'X-AJAX-HANDLER' => 'form::onRefresh',
+            'X-WINTER-REQUEST-HANDLER' => 'form::onRefresh',
             'X-Requested-With' => 'XMLHttpRequest',
         ])->assertOk();
 

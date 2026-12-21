@@ -43,19 +43,25 @@ class LocaleScope
 
     protected function applyTranslateContext(Template|Layout|null $model): void
     {
-        if ($this->locale === null || $model === null || ! $model->exists || ! $model->isTranslatableEnabled()) {
+        if ($this->locale === null || $model === null || ! $model->exists || ! $model->shouldTranslate() || ! $model->methodExists('translateContext')) {
             return;
         }
 
-        foreach (self::localeKeyChain($this->locale) as $localeKey) {
-            if ($model->hasTranslations($localeKey)) {
-                $model->setLocale($localeKey);
+        $attributes = $model->methodExists('getTranslatableAttributes')
+            ? $model->getTranslatableAttributes()
+            : ($model->translatable ?? []);
 
-                return;
+        foreach (self::localeKeyChain($this->locale) as $localeKey) {
+            foreach ($attributes as $attribute) {
+                if ($model->hasTranslation($attribute, $localeKey)) {
+                    $model->translateContext($localeKey);
+
+                    return;
+                }
             }
         }
 
-        $model->setLocale($this->locale);
+        $model->translateContext($this->locale);
     }
 
     /**

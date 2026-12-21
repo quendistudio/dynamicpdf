@@ -7,7 +7,6 @@ use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Response;
-use Illuminate\Support\Testing\Fakes\Fake;
 use PHPUnit\Framework\Assert;
 use Quendistudio\DynamicPDF\Models\Layout;
 use Quendistudio\DynamicPDF\Models\Template;
@@ -16,7 +15,7 @@ use System\Models\File;
 use Throwable;
 use UnexpectedValueException;
 
-class PDFFake extends PDFWrapper implements Fake
+class PDFFake extends PDFWrapper
 {
     /** @var array<int, array{code: string, kind: string, data: array<string, mixed>, layout: string|null, locale: string|null}> */
     protected array $renders = [];

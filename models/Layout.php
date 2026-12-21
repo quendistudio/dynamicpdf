@@ -45,6 +45,8 @@ use System\Models\File;
  */
 class Layout extends Model
 {
+    public $implement = ['@Winter.Translate.Behaviors.TranslatableModel'];
+
     use Duplicates;
     use FollowsView;
     use HasRevisions;

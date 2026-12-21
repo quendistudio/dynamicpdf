@@ -3,7 +3,7 @@
 namespace Quendistudio\DynamicPDF\Classes;
 
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Database\QueryException;
 use Quendistudio\DynamicPDF\Models\Layout;
 use Quendistudio\DynamicPDF\Models\Template;
 use Throwable;
@@ -97,9 +97,7 @@ class SyncTemplates
                     return false;
                 }
 
-                $record->forceSave();
-
-                return true;
+                return $record->saveFromView();
             }));
         }
     }
@@ -113,11 +111,11 @@ class SyncTemplates
         $stored = $model::query()->pluck('code', 'code')->all();
 
         foreach (array_diff_key($views, $stored) as $code) {
-            $this->write($model, $code, 'created', function () use ($model, $code): void {
+            $this->write($model, $code, 'created', function () use ($model, $code): bool {
                 $record = new $model;
                 $record->markAsFollowingView();
                 $record->fillFromView($code);
-                $record->forceSave();
+                return $record->saveFromView();
             });
         }
     }
@@ -131,10 +129,12 @@ class SyncTemplates
             if ($write() !== false) {
                 $this->report[$outcome][] = $code;
             }
-        } catch (UniqueConstraintViolationException) {
         } catch (Throwable $e) {
-            $this->report['failed'][] = $code;
+            if ($e instanceof QueryException && (string) $e->getCode() === '23000' && (str_contains($e->getMessage(), 'UNIQUE') || str_contains($e->getMessage(), 'Duplicate'))) {
+                return;
+            }
 
+            $this->report['failed'][] = $code;
             FailureLog::instance()->logOnce($model, $code, "Quendistudio.DynamicPDF could not sync {$code}: {$e->getMessage()}", $e);
         }
     }

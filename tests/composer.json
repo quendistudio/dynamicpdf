@@ -1,0 +1,13 @@
+{
+    "name": "quendistudio/dynamicpdf-tests",
+    "description": "Pest runner for the DynamicPDF plugin tests. Uses the Winter application from the parent project.",
+    "require": {
+        "php": ">=8.1",
+        "pestphp/pest": "^1.23"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}

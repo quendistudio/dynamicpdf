@@ -36,12 +36,9 @@ describe('Registered view fallback', function () {
             ->and($layout->name)->toBe('Default Layout');
     });
 
-    it('still throws for a code that is neither stored nor registered', function (Closure $find) {
-        expect($find)->toThrow(ModelNotFoundException::class);
-    })->with([
-        'template' => [fn (): Template => Template::byCode('non.existent::pdf.view')],
-        'layout' => [fn (): Layout => Layout::byCode('non.existent::pdf.view')],
-    ]);
+    it('still throws for a code that is neither stored nor registered', function (string $model) {
+        expect(fn () => $model::byCode('non.existent::pdf.view'))->toThrow(ModelNotFoundException::class);
+    })->with(['template' => Template::class, 'layout' => Layout::class]);
 
     it('names a view without a title or name after its code', function () {
         $directory = $this->registerViewTemplates('untitled', ['bare' => "description = \"Bare\"\n==\n<p>Bare</p>"]);

@@ -4,7 +4,7 @@ use Backend\Facades\Backend;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Winter\Storm\Database\Model;
-use Winter\Storm\Exception\ForbiddenException;
+use Winter\Storm\Exception\ApplicationException;
 use Winter\Storm\Support\Facades\Flash;
 use Quendistudio\DynamicPDF\Classes\PDFManager;
 use Quendistudio\DynamicPDF\Classes\RevisionHistory;
@@ -93,9 +93,9 @@ describe('Revisions', function () {
         $response = $this->post(Backend::url('quendistudio/dynamicpdf/templates/update/' . $template->id), [
             'Template' => ['title' => 'Edited', 'content_html' => '<p>Edited</p>'],
             'redirect' => '0',
-        ], ['X-AJAX-HANDLER' => 'onSave', 'X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+        ], ['X-WINTER-REQUEST-HANDLER' => 'onSave', 'X-Requested-With' => 'XMLHttpRequest'])->assertOk();
 
-        expect(collect($response->json('__ajax.ops'))->pluck('op')->all())->toContain('redirect');
+        expect((string) $response->json('X_WINTER_REDIRECT'))->toContain('templates/update/' . $template->id);
     });
 
     it('refreshes the history after a save that stays on the page', function () {
@@ -106,9 +106,9 @@ describe('Revisions', function () {
         $response = $this->post(Backend::url('quendistudio/dynamicpdf/templates/update/' . $template->id), [
             'Template' => ['title' => 'Test Template', 'code' => $template->code, 'content_html' => '<p>New</p>'],
             'redirect' => '0',
-        ], ['X-AJAX-HANDLER' => 'onSave', 'X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+        ], ['X-WINTER-REQUEST-HANDLER' => 'onSave', 'X-Requested-With' => 'XMLHttpRequest'])->assertOk();
 
-        $history = collect($response->json('__ajax.ops'))->firstWhere('selector', '#dynamicpdf-revisions')['html'] ?? '';
+        $history = (string) $response->json('#dynamicpdf-revisions');
 
         expect($history)->toContain('data-request="onRestoreRevision"')
             ->and($history)->toContain('revision-current');
@@ -153,7 +153,7 @@ describe('Revisions', function () {
         $this->post(Backend::url('quendistudio/dynamicpdf/layouts/update/' . $layout->id), [
             'Layout' => ['name' => 'Renamed', 'code' => $layout->code, 'content_html' => (string) $layout->content_html],
             '_session_key' => 'form-session',
-        ], ['X-AJAX-HANDLER' => 'onSave', 'X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+        ], ['X-WINTER-REQUEST-HANDLER' => 'onSave', 'X-Requested-With' => 'XMLHttpRequest'])->assertOk();
 
         $revisions = Revision::query()->orderBy('id')->get();
 
@@ -185,13 +185,13 @@ describe('Revisions', function () {
 
         Model::reguard();
         $this->post(Backend::url('quendistudio/dynamicpdf/layouts/update/' . $layout->id), ['revision' => Revision::query()->orderBy('id')->value('id')], [
-            'X-AJAX-HANDLER' => 'onRestoreRevision',
+            'X-WINTER-REQUEST-HANDLER' => 'onRestoreRevision',
             'X-Requested-With' => 'XMLHttpRequest',
         ])->assertOk();
 
         expect(Revision::query()->count())->toBe(2)
             ->and($html)->not->toContain('data-request="onRestoreRevision"')
-            ->and(Flash::messages())->toBe([]);
+            ->and(Flash::all())->toBe([]);
     });
 
     it('keeps only the newest versions of a record', function () {
@@ -247,7 +247,7 @@ describe('Revisions', function () {
 
         Model::reguard();
         $this->post(Backend::url('quendistudio/dynamicpdf/templates/update/' . $template->id), ['revision' => Revision::query()->orderBy('id')->first()?->id], [
-            'X-AJAX-HANDLER' => 'onRestoreRevision',
+            'X-WINTER-REQUEST-HANDLER' => 'onRestoreRevision',
             'X-Requested-With' => 'XMLHttpRequest',
         ])->assertOk();
 
@@ -272,7 +272,7 @@ describe('Revisions', function () {
 
         Model::reguard();
         $this->post(Backend::url('quendistudio/dynamicpdf/templates/update/' . $template->id), ['revision' => Revision::query()->orderByDesc('id')->first()?->id], [
-            'X-AJAX-HANDLER' => 'onRestoreRevision',
+            'X-WINTER-REQUEST-HANDLER' => 'onRestoreRevision',
             'X-Requested-With' => 'XMLHttpRequest',
         ])->assertOk();
 
@@ -285,7 +285,7 @@ describe('Revisions', function () {
         $template = $this->createTemplate(['content_html' => '<p>current</p>']);
         $template->recordRevision(['content_html' => '<p>Old</p>'] + $template->revisionSnapshot());
 
-        expect(fn () => (new Templates)->update_onRestoreRevision($template->id))->toThrow(ForbiddenException::class);
+        expect(fn () => (new Templates)->update_onRestoreRevision($template->id))->toThrow(ApplicationException::class);
     });
 
     it('deletes the versions with the record', function () {

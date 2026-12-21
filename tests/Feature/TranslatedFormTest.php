@@ -1,55 +1,84 @@
 <?php
 
-use Winter\Storm\Support\Facades\Site;
 use Quendistudio\DynamicPDF\Classes\SyncTemplates;
 
 describe('Translated template form', function () {
+    beforeEach(function () {
+        if (! class_exists('Winter\Translate\Classes\Translator')) {
+            $this->markTestSkipped('Winter.Translate is not installed');
+        }
+    });
+
     it('keeps a view-driven template following its view when a translation is saved', function () {
-        $site = $this->enableTranslation('de');
+        $this->enableTranslation('de');
         $directory = $this->registerViewTemplates('acme', ['invoice' => "title = \"Invoice\"\n==\n<p>English invoice</p>"]);
 
         (new SyncTemplates)->handle();
 
         $template = $this->findTemplate('acme::pdf.invoice');
+        $default = $template->getTranslatableDefault();
 
         actingAsPdfManager();
 
-        Site::withContext($site->id, fn () => $this->saveTemplateForm($template->id, [
-            'title' => 'Rechnung',
+        $this->saveTemplateForm($template->id, [
+            'title' => 'Invoice',
             'code' => 'acme::pdf.invoice',
-            'content_html' => '<p>Deutsche Rechnung</p>',
+            'content_html' => '<p>English invoice</p>',
             'description' => '',
             'layout' => '',
             'size' => '',
             'orientation' => '',
-        ]))->assertOk();
+        ], [
+            'RLTranslate' => [
+                $default => [
+                    'title' => 'Invoice',
+                    'content_html' => '<p>English invoice</p>',
+                ],
+                'de' => [
+                    'title' => 'Rechnung',
+                    'content_html' => '<p>Deutsche Rechnung</p>',
+                ],
+            ],
+        ])->assertOk();
 
         $stored = $this->findTemplate('acme::pdf.invoice');
 
         expect($stored->is_custom)->toBeFalse()
-            ->and($stored->getTranslation('content_html', 'de', false))->toBe('<p>Deutsche Rechnung</p>')
-            ->and($stored->getTranslation('title', 'de', false))->toBe('Rechnung');
+            ->and($this->translatedAttribute($stored, 'content_html', 'de'))->toBe('<p>Deutsche Rechnung</p>')
+            ->and($this->translatedAttribute($stored, 'title', 'de'))->toBe('Rechnung');
 
         File::deleteDirectory($directory);
     });
 
-    it('keeps a change to a shared field saved from another site', function () {
-        $site = $this->enableTranslation('de');
+    it('keeps a change to a shared field saved with a translation', function () {
+        $this->enableTranslation('de');
         $directory = $this->registerViewTemplates('acme', ['invoice' => "title = \"Invoice\"\n==\n<p>English invoice</p>"]);
 
         (new SyncTemplates)->handle();
 
         $template = $this->findTemplate('acme::pdf.invoice');
+        $default = $template->getTranslatableDefault();
 
         actingAsPdfManager();
 
-        Site::withContext($site->id, fn () => $this->saveTemplateForm($template->id, [
-            'title' => 'Rechnung',
+        $this->saveTemplateForm($template->id, [
+            'title' => 'Invoice',
             'code' => 'acme::pdf.invoice',
-            'content_html' => '<p>Deutsche Rechnung</p>',
+            'content_html' => '<p>English invoice</p>',
             'size' => 'a5',
             'orientation' => 'landscape',
-        ]))->assertOk();
+        ], [
+            'RLTranslate' => [
+                $default => [
+                    'title' => 'Invoice',
+                    'content_html' => '<p>English invoice</p>',
+                ],
+                'de' => [
+                    'title' => 'Rechnung',
+                    'content_html' => '<p>Deutsche Rechnung</p>',
+                ],
+            ],
+        ])->assertOk();
 
         (new SyncTemplates)->handle();
 
@@ -59,7 +88,7 @@ describe('Translated template form', function () {
             ->and($stored->size)->toBe('a5')
             ->and($stored->orientation)->toBe('landscape')
             ->and($stored->title)->toBe('Invoice')
-            ->and($stored->getTranslation('title', 'de', false))->toBe('Rechnung');
+            ->and($this->translatedAttribute($stored, 'title', 'de'))->toBe('Rechnung');
 
         File::deleteDirectory($directory);
     });

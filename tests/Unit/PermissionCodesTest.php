@@ -1,11 +1,11 @@
 <?php
 
 use Backend\Facades\BackendAuth;
-use Winter\Storm\Exception\ForbiddenException;
+use Backend\Models\User;
+use Winter\Storm\Exception\ApplicationException;
 use Winter\Storm\Support\Facades\Yaml;
 use Quendistudio\DynamicPDF\Controllers\Layouts;
 use Quendistudio\DynamicPDF\Controllers\Templates;
-use Quendistudio\DynamicPDF\Models\Template;
 use Quendistudio\DynamicPDF\Plugin;
 
 const PERMISSION_SOURCES = ['Plugin.php', 'classes', 'console', 'controllers', 'listeners', 'models', 'traits', 'views'];
@@ -66,21 +66,23 @@ describe('Permission codes', function () {
     it('registers the codes the list builds for every definition', function () {
         $checked = [];
         $auth = BackendAuth::getFacadeRoot();
-        BackendAuth::shouldReceive('userHasAccess')->andReturnUsing(function (string $code) use (&$checked): bool {
+        $user = Mockery::mock(User::class);
+        $user->shouldReceive('hasAccess')->andReturnUsing(function (string $code) use (&$checked): bool {
             $checked[] = $code;
 
             return false;
         });
+        BackendAuth::shouldReceive('getUser')->andReturn($user);
 
         try {
             $controller = (new ReflectionClass(Templates::class))->newInstanceWithoutConstructor();
             $actions = pluginSourceMatches('/checkListPermission\(\$definition, [\'"](\w+)[\'"]\)/', ['controllers/Templates.php']);
 
             foreach ($this->definitions as $definition) {
-                $controller->listOverrideRecordUrl(new Template, $definition);
+                $controller->listExtendColumns((object) ['alias' => $definition, 'recordUrl' => null]);
 
                 foreach ($actions as $action) {
-                    expect(fn () => (new ReflectionMethod($controller, 'checkListPermission'))->invoke($controller, $definition, $action))->toThrow(ForbiddenException::class);
+                    expect(fn () => (new ReflectionMethod($controller, 'checkListPermission'))->invoke($controller, $definition, $action))->toThrow(ApplicationException::class);
                 }
             }
         } finally {
@@ -105,7 +107,7 @@ describe('Permission codes', function () {
 
         expect(array_keys($permissions))->toEqualCanonicalizing(pluginSourceMatches('/[\'"](model[A-Z][A-Za-z]+)[\'"]/', $paths))
             ->and(array_diff($permissions, $this->registered))->toBe([])
-            ->and(array_values(array_unique($permissions)))->toHaveSameSize($permissions)
+            ->and(array_values(array_unique($permissions)))->toHaveCount(count($permissions))
             ->each->toStartWith("quendistudio.dynamicpdf.manage_{$definition}.");
     })->with([
         'templates' => ['templates', ['controllers/Templates.php', 'controllers/templates', 'traits']],

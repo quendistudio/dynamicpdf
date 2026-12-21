@@ -32,7 +32,7 @@ describe('dynamicpdf:sync', function () {
 
         expect($exitCode)->toBe(1)
             ->and(Artisan::output())->toContain('Failed')->toContain('quendistudio.dynamicpdf::pdf.gone');
-    })->with(['template', 'layout']);
+    })->with([['template'], ['layout']]);
 
     it('lists orphaned templates and deletes them with --prune', function () {
         $this->createTemplate(['code' => 'gone::pdf.stale', 'is_custom' => false]);

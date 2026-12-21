@@ -16,7 +16,7 @@ describe('List actions', function () {
         $response = $this->listAction('onDuplicateRecord', ['id' => $template->id, 'definition' => 'templates']);
         $copy = Template::whereCode('acme::pdf.invoice_copy')->firstOrFail();
 
-        expect((string) $response->json('__ajax.redirect'))->toContain('templates/update/' . $copy->id);
+        expect((string) $response->json('X_WINTER_REDIRECT'))->toContain('templates/update/' . $copy->id);
     });
 
     it('asks before duplicating from the list and names the record', function () {
@@ -78,7 +78,7 @@ describe('List actions', function () {
     it('reports a record that no longer exists with a translated message', function (string $definition, string $model) {
         $response = $this->listAction('onDeleteRecord', ['id' => 999999, 'definition' => $definition]);
 
-        expect($response->json('__ajax.message'))->toBe(trans('backend::lang.model.not_found', ['class' => $model, 'id' => 999999]));
+        expect($response->getContent())->toContain(trans('backend::lang.model.not_found', ['class' => $model, 'id' => 999999]));
     })->with([
         'template' => ['templates', Template::class],
         'layout' => ['layouts', Layout::class],
@@ -99,9 +99,9 @@ describe('List actions', function () {
         $response = $this->post(Backend::url(str_replace(':id', (string) $layout->id, $path)), [
             'id' => $layout->id,
             'definition' => 'layouts',
-        ], ['X-AJAX-HANDLER' => $handler, 'X-Requested-With' => 'XMLHttpRequest']);
+        ], ['X-WINTER-REQUEST-HANDLER' => $handler, 'X-Requested-With' => 'XMLHttpRequest']);
 
-        expect($response->json('__ajax.message'))->toContain("O'Brien & Sons <b>invoice</b>")
+        expect($response->getContent())->toContain("O'Brien & Sons <b>invoice</b>")
             ->and(Layout::find($layout->id))->not->toBeNull()
             ->and(Template::whereLayoutId($layout->id)->exists())->toBeTrue();
     })->with([

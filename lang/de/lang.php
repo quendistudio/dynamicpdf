@@ -58,7 +58,7 @@ return [
         'edit_template' => 'Vorlage bearbeiten',
         'not_found' => 'Keine registrierte Vorlage mit dem Code :code gefunden.',
         'view_follows' => 'Dies ist die Standardvorlage des Plugins, daher ändern Plugin-Updates sie. Sobald Sie eigene Änderungen speichern, hört das auf.',
-        'view_follows_translation' => 'Dies ist die Standardvorlage des Plugins, daher ändern Plugin-Updates sie. Auf dieser Website werden Titel und Inhalt als Übersetzung gespeichert; jede andere Änderung beendet die Updates.',
+        'view_follows_translation' => 'Dies ist die Standardvorlage des Plugins, daher ändern Plugin-Updates sie. Gespeicherte Übersetzungen halten Titel und Inhalt für andere Sprachen; jede andere Änderung beendet die Updates.',
         'view_detached' => 'Diese Vorlage enthält Ihre Änderungen, daher ändern Plugin-Updates sie nicht mehr.',
     ],
     'layouts' => [
@@ -72,7 +72,7 @@ return [
         'edit_layout' => 'Layout bearbeiten',
         'not_found' => 'Kein registriertes Layout mit dem Code :code gefunden.',
         'view_follows' => 'Dies ist das Standardlayout des Plugins, daher ändern Plugin-Updates es. Sobald Sie eigene Änderungen speichern, hört das auf.',
-        'view_follows_translation' => 'Dies ist das Standardlayout des Plugins, daher ändern Plugin-Updates es. Auf dieser Website werden HTML, CSS und der Text der Seitenzahlen als Übersetzung gespeichert; jede andere Änderung beendet die Updates.',
+        'view_follows_translation' => 'Dies ist das Standardlayout des Plugins, daher ändern Plugin-Updates es. Gespeicherte Übersetzungen halten HTML, CSS und den Text der Seitenzahlen für andere Sprachen; jede andere Änderung beendet die Updates.',
         'view_detached' => 'Dieses Layout enthält Ihre Änderungen, daher ändern Plugin-Updates es nicht mehr.',
         'delete_in_use' => '{1} Dieses Layout kann nicht gelöscht werden, weil die Vorlage :templates es verwendet. Weisen Sie ihr zuerst ein anderes Layout zu.|[2,*] Dieses Layout kann nicht gelöscht werden, weil diese Vorlagen es verwenden: :templates. Weisen Sie ihnen zuerst ein anderes Layout zu.',
         'used_by' => 'Verwendet von',

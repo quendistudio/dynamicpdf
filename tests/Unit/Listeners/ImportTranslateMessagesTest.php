@@ -3,8 +3,7 @@
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Mockery\MockInterface;
-use Winter\Storm\Support\Facades\Site;
-use RainLab\Translate\Classes\ThemeScanner;
+use Winter\Translate\Classes\ThemeScanner;
 
 /**
  * @param  array<int, string>  $expected
@@ -26,7 +25,13 @@ function expectImportedMessages(array $expected, array $unexpected = []): MockIn
     return $scanner;
 }
 
-describe('RainLab.Translate theme scan', function () {
+describe('Winter.Translate theme scan', function () {
+    beforeEach(function () {
+        if (! class_exists(ThemeScanner::class)) {
+            $this->markTestSkipped('Winter.Translate is not installed');
+        }
+    });
+
     afterEach(function () {
         if (isset($this->views)) {
             File::deleteDirectory($this->views);
@@ -39,22 +44,20 @@ describe('RainLab.Translate theme scan', function () {
         $this->createTemplate(['content_html' => "<p>{{ 'Custom template'|_ }}</p>"]);
         $this->createLayout(['content_html' => "<footer>{{ 'Layout footer'|_ }}</footer>{{ content_html }}"]);
 
-        Event::fire('rainlab.translate.themeScanner.afterScan', [expectImportedMessages(['From view', 'Custom template', 'Layout footer'], ['Stale column'])]);
+        Event::fire('winter.translate.themeScanner.afterScan', [expectImportedMessages(['From view', 'Custom template', 'Layout footer'], ['Stale column'])]);
     });
 
-    it('imports layouts and templates in the locale of the active site', function () {
-        $site = $this->enableTranslation('de');
+    it('imports layouts and templates in each stored translation locale', function () {
+        $this->enableTranslation('de');
 
         $layout = $this->createLayout(['content_html' => "<footer>{{ 'Layout EN'|_ }}</footer>{{ content_html }}"]);
-        $layout->setTranslation('content_html', 'de', "<footer>{{ 'Layout DE'|_ }}</footer>{{ content_html }}");
-        $layout->save();
+        $this->setTranslatedAttribute($layout, 'content_html', 'de', "<footer>{{ 'Layout DE'|_ }}</footer>{{ content_html }}");
 
         $template = $this->createTemplate(['content_html' => "<p>{{ 'Template EN'|_ }}</p>"]);
-        $template->setTranslation('content_html', 'de', "<p>{{ 'Template DE'|_ }}</p>");
-        $template->save();
+        $this->setTranslatedAttribute($template, 'content_html', 'de', "<p>{{ 'Template DE'|_ }}</p>");
 
         $scanner = expectImportedMessages(['Layout DE', 'Template DE']);
 
-        Site::withContext($site->id, fn () => Event::fire('rainlab.translate.themeScanner.afterScan', [$scanner]));
+        $this->withTranslateLocale('de', fn () => Event::fire('winter.translate.themeScanner.afterScan', [$scanner]));
     });
-})->skip(fn () => ! class_exists(ThemeScanner::class), 'RainLab.Translate is not installed');
+});

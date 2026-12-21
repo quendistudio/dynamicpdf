@@ -99,7 +99,8 @@ class TwigData
         $result = [];
 
         foreach ($this->visible($model, array_unique([...$keys, ...$appends])) as $key) {
-            $result[$key] = $this->value($model->getAttribute($key), $depth + 1);
+            $value = $key === 'url' && $model instanceof File ? $model->getPath() : $model->getAttribute($key);
+            $result[$key] = $this->value($value, $depth + 1);
         }
 
         foreach ($this->visible($model, array_keys($relations)) as $key) {

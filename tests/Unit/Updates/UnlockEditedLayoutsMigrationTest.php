@@ -2,10 +2,12 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Quendistudio\DynamicPDF\Classes\PDFManager;
 use Quendistudio\DynamicPDF\Classes\PDFParser;
 use Quendistudio\DynamicPDF\Classes\SyncTemplates;
 use Quendistudio\DynamicPDF\Plugin;
+use Quendistudio\DynamicPDF\Updates\LegacyDynamicPdfSchema;
 use System\Models\Parameter;
 
 describe('unlock_edited_layouts', function () {
@@ -21,7 +23,13 @@ describe('unlock_edited_layouts', function () {
             'code' => $code, 'name' => $name, 'content_html' => $html, 'content_css' => $css, 'is_locked' => true,
         ]);
 
-        $this->row = fn (int $id): object => DB::table('renatio_dynamicpdf_pdf_layouts')->where('id', $id)->first();
+        $this->row = function (int $id): object {
+            $table = Schema::hasTable('quendistudio_dynamicpdf_pdf_layouts')
+                ? 'quendistudio_dynamicpdf_pdf_layouts'
+                : 'renatio_dynamicpdf_pdf_layouts';
+
+            return DB::table($table)->where('id', $id)->first();
+        };
 
         $shipped = (new PDFParser)->parseContent(File::get(__DIR__ . '/../../fixtures/header_and_footer-8.0.3.htm'));
         $this->shipped = [$shipped['settings']['name'], $shipped['html'], $shipped['css']];
@@ -54,6 +62,7 @@ describe('unlock_edited_layouts', function () {
 
         ($this->migrate)();
         ($this->replaceIsLocked)();
+        applyQuendistudioDynamicPdfSchema();
         (new SyncTemplates)->handle();
 
         $current = (new PDFParser)->parseView('quendistudio.dynamicpdf::pdf.layouts.header_and_footer');
@@ -72,11 +81,16 @@ describe('unlock_edited_layouts', function () {
 
         ($this->migrate)();
         ($this->replaceIsLocked)();
+        applyQuendistudioDynamicPdfSchema();
         (new SyncTemplates)->handle();
 
         expect(($this->row)($id))
             ->is_custom->toBeTruthy()
-            ->content_html->toBe($edited);
+            ->content_html->toBe(str_replace(
+                LegacyDynamicPdfSchema::LEGACY_ASSET_PATH_PREFIX,
+                LegacyDynamicPdfSchema::QUENDISTUDIO_ASSET_PATH_PREFIX,
+                $edited,
+            ));
     });
 
     it('unlocks a layout whose third-party view changed since it was created and leaves its content alone', function () {
@@ -84,6 +98,7 @@ describe('unlock_edited_layouts', function () {
 
         ($this->migrate)();
         ($this->replaceIsLocked)();
+        applyQuendistudioDynamicPdfSchema();
         (new SyncTemplates)->handle();
 
         expect(($this->row)($id))
@@ -98,6 +113,7 @@ describe('unlock_edited_layouts', function () {
 
         $this->registerViewLayouts('lateviews', ['layouts/letter' => "name = \"Letter\"\n==\n<p>v2</p>"]);
         ($this->replaceIsLocked)();
+        applyQuendistudioDynamicPdfSchema();
         (new SyncTemplates)->handle();
 
         expect(($this->row)($id))
@@ -118,8 +134,8 @@ describe('unlock_edited_layouts', function () {
     it('unlocks every edited layout when the registered layouts cannot be listed', function () {
         $id = ($this->insertLayout)('unlockviews::pdf.layouts.letter', 'Letter', '<p>mine</p>');
         $manager = Mockery::mock(PDFManager::class);
-        $manager->shouldReceive('listRegisteredLayouts')->andThrow(new RuntimeException('broken registration'));
-        (new ReflectionProperty(PDFManager::class, 'instance'))->setValue(null, $manager);
+        $manager->shouldReceive('listRegisteredLayouts')->once()->andThrow(new RuntimeException('broken registration'));
+        app()->instance(PDFManager::class, $manager);
 
         ($this->migrate)();
 

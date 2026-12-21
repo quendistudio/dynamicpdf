@@ -4,7 +4,8 @@ use Backend\Facades\Backend;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
-use Winter\Storm\Exception\ForbiddenException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Winter\Storm\Exception\ApplicationException;
 use Quendistudio\DynamicPDF\Classes\PDFManager;
 use Quendistudio\DynamicPDF\Classes\SyncTemplates;
 use Quendistudio\DynamicPDF\Controllers\Layouts;
@@ -18,14 +19,14 @@ describe('Permissions', function () {
         actingAsPdfManager(['manage_templates']);
         $template = $this->createTemplate();
 
-        expect(fn () => (new Templates)->run('html', [$template->id]))->toThrow(ForbiddenException::class);
+        expect(fn () => (new Templates)->run('html', [$template->id]))->toThrow(HttpException::class);
     });
 
     it('refuses the layout preview without manage_layouts', function () {
         actingAsPdfManager(['manage_layouts']);
         $layout = $this->createLayout();
 
-        expect(fn () => (new Layouts)->run('html', [$layout->id]))->toThrow(ForbiddenException::class);
+        expect(fn () => (new Layouts)->run('html', [$layout->id]))->toThrow(HttpException::class);
     });
 
     it('hides the layouts list without manage_layouts', function () {
@@ -101,8 +102,8 @@ describe('Granular permissions', function () {
 
         $response = $this->listAction('onResetRecord', ['id' => $record->id, 'definition' => $definition]);
 
-        expect($response->status())->toBe(400)
-            ->and($response->getContent())->toContain('Access Denied')
+        expect($response->status())->toBe(500)
+            ->and($response->getContent())->toContain('Access denied')
             ->and(DB::table($record->getTable())->where('id', $record->id)->value('content_html'))->toBe('<p>customised</p>');
     })->with([
         'template' => ['templates', ['manage_templates']],
@@ -132,15 +133,15 @@ describe('Granular permissions', function () {
         actingAsPdfUserWith(['manage_templates']);
         $template = $this->createTemplate();
 
-        expect(fn () => (new Templates)->run('html', [$template->id]))->toThrow(ForbiddenException::class)
-            ->and(fn () => (new Templates)->run('previewpdf', [$template->id]))->toThrow(ForbiddenException::class);
+        expect(fn () => (new Templates)->run('html', [$template->id]))->toThrow(ApplicationException::class)
+            ->and(fn () => (new Templates)->run('previewpdf', [$template->id]))->toThrow(ApplicationException::class);
     });
 
     it('refuses the layout previews without the layout preview permission', function () {
         actingAsPdfUserWith(['manage_layouts']);
         $layout = $this->createLayout();
 
-        expect(fn () => (new Layouts)->run('html', [$layout->id]))->toThrow(ForbiddenException::class);
+        expect(fn () => (new Layouts)->run('html', [$layout->id]))->toThrow(ApplicationException::class);
     });
 
     it('hides the reset of a customised view-driven template without the update permission', function () {
@@ -182,7 +183,7 @@ describe('Guarded controller actions', function () {
 
         $response = callGuardedAction($this, $path, $handler);
 
-        expect($response->status())->toBeGreaterThanOrEqual(400)
+        expect($response->getStatusCode())->toBeGreaterThanOrEqual(400)
             ->and(pdfRecordsSnapshot())->toEqual($before);
     })->with('guarded actions');
 
@@ -194,22 +195,22 @@ describe('Guarded controller actions', function () {
 
         $changesRecords = $handler !== null && ! str_contains($handler, '::');
 
-        expect($response->status())->toBeLessThan(400);
+        expect($response->getStatusCode())->toBeLessThan(400);
 
         if ($changesRecords) {
             expect(pdfRecordsSnapshot())->not->toEqual($before);
         }
     })->with('guarded actions');
 
-    it('refuses a direct reset call without the update permission', function (Closure $controller, string $permission, string $record) {
+    it('refuses a direct reset call without the update permission', function (string $controller, string $permission, string $record) {
         actingAsPdfManager([$permission]);
         $before = pdfRecordsSnapshot();
 
-        expect(fn () => $controller()->update_onResetDefault($this->records[$record]))->toThrow(ForbiddenException::class)
+        expect(fn () => (new $controller)->update_onResetDefault($this->records[$record]))->toThrow(ApplicationException::class)
             ->and(pdfRecordsSnapshot())->toEqual($before);
     })->with([
-        'template' => [fn (): Templates => new Templates, 'manage_templates.update', ':template'],
-        'layout' => [fn (): Layouts => new Layouts, 'manage_layouts.update', ':layout'],
+        'template' => [Templates::class, 'manage_templates.update', ':template'],
+        'layout' => [Layouts::class, 'manage_layouts.update', ':layout'],
     ]);
 
     it('refuses to delete a record that follows a view from its form', function (string $path) {
@@ -260,7 +261,7 @@ function callGuardedAction(TestCase $test, string $path, ?string $handler): Test
         'definition' => 'layouts',
         'Template' => ['title' => 'Posted', 'code' => 'acme::pdf.posted', 'content_html' => '<p>posted</p>'],
         'Layout' => ['name' => 'Posted', 'code' => 'acme::pdf.layouts.posted', 'content_html' => '<html><body>posted</body></html>'],
-    ], ['X-AJAX-HANDLER' => $handler, 'X-Requested-With' => 'XMLHttpRequest']);
+    ], ['X-WINTER-REQUEST-HANDLER' => $handler, 'X-Requested-With' => 'XMLHttpRequest']);
 }
 
 /**
@@ -298,16 +299,16 @@ describe('Preview-only roles', function () {
         'neither' => [[], null],
     ]);
 
-    it('closes the preview to the list without the update permission', function (Closure $controller, string $definition, string $list) {
+    it('closes the preview to the list without the update permission', function (string $controller, string $definition, string $list) {
         actingAsPdfUserWith(['manage_templates', 'manage_templates.preview', 'manage_layouts', 'manage_layouts.preview']);
         $id = $definition === 'layouts' ? $this->layout->id : $this->template->id;
 
-        $content = $controller()->run('preview', [$id])->getContent();
+        $content = (new $controller)->run('preview', [$id])->getContent();
 
         expect($content)->not->toContain(Backend::url("quendistudio/dynamicpdf/{$definition}/update/{$id}") . '"')
             ->and($content)->toContain('href="' . Backend::url($list) . '"');
     })->with([
-        'templates' => [fn () => new Templates, 'templates', 'quendistudio/dynamicpdf/templates'],
-        'layouts' => [fn () => new Layouts, 'layouts', 'quendistudio/dynamicpdf/templates/index/layouts'],
+        'templates' => [Templates::class, 'templates', 'quendistudio/dynamicpdf/templates'],
+        'layouts' => [Layouts::class, 'layouts', 'quendistudio/dynamicpdf/templates/index/layouts'],
     ]);
 });

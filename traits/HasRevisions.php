@@ -36,8 +36,8 @@ trait HasRevisions
 
         $this->bindEvent('model.relation.beforeAdd', fn (string $relation) => $this->rememberSnapshotBeforeAttachment($relation));
         $this->bindEvent('model.relation.beforeRemove', fn (string $relation) => $this->rememberSnapshotBeforeAttachment($relation));
-        $this->bindEvent('model.relation.add', fn (string $relation) => $this->recordAttachmentRevision($relation));
-        $this->bindEvent('model.relation.remove', fn (string $relation) => $this->recordAttachmentRevision($relation));
+        $this->bindEvent('model.relation.afterAdd', fn (string $relation) => $this->recordAttachmentRevision($relation));
+        $this->bindEvent('model.relation.afterRemove', fn (string $relation) => $this->recordAttachmentRevision($relation));
     }
 
     /**

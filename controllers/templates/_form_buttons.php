@@ -3,6 +3,7 @@
         <?php if (! $formModel->exists): ?>
             <button type="submit"
                     data-request="onSave"
+                    data-request-before-update="$el.trigger('unchange.oc.changeMonitor')"
                     data-hotkey="ctrl+s, cmd+s"
                     data-load-indicator="<?= e(trans('backend::lang.form.creating')) ?>"
                     class="btn btn-primary">
@@ -12,6 +13,7 @@
             <button type="button"
                     data-request="onSave"
                     data-request-data="close:1"
+                    data-request-before-update="$el.trigger('unchange.oc.changeMonitor')"
                     data-hotkey="ctrl+enter, cmd+enter"
                     data-load-indicator="<?= e(trans('backend::lang.form.creating')) ?>"
                     class="btn btn-default">
@@ -21,6 +23,7 @@
             <button type="submit"
                     data-request="onSave"
                     data-request-data="redirect:0"
+                    data-request-before-update="$el.trigger('unchange.oc.changeMonitor')"
                     data-hotkey="ctrl+s, cmd+s"
                     data-load-indicator="<?= e(trans('backend::lang.form.saving')) ?>"
                     class="btn btn-primary">
@@ -30,6 +33,7 @@
             <button type="button"
                     data-request="onSave"
                     data-request-data="close:1"
+                    data-request-before-update="$el.trigger('unchange.oc.changeMonitor')"
                     data-hotkey="ctrl+enter, cmd+enter"
                     data-load-indicator="<?= e(trans('backend::lang.form.saving')) ?>"
                     class="btn btn-default">
@@ -64,6 +68,9 @@
                         class="btn btn-default pull-right"
                         data-request="onDuplicate"
                         data-request-confirm="<?= e(trans('quendistudio.dynamicpdf::lang.templates.duplicate_confirm', $name)) ?>"
+                        data-confirm-unsaved="<?= e(trans('quendistudio.dynamicpdf::lang.templates.duplicate_unsaved')) ?>"
+                        onclick="$(this).data('request-confirm', this.form.classList.contains('oc-data-changed') ? this.dataset.confirmUnsaved : this.dataset.requestConfirm)"
+                        data-request-before-update="$el.trigger('unchange.oc.changeMonitor')"
                         data-load-indicator="<?= e(trans('quendistudio.dynamicpdf::lang.templates.duplicating')) ?>">
                     <?= e(trans('quendistudio.dynamicpdf::lang.templates.duplicate')) ?>
                 </button>
@@ -83,6 +90,7 @@
                         class="oc-icon-trash-o btn-icon danger pull-right"
                         data-request="onDelete"
                         data-load-indicator="<?= e(trans('backend::lang.form.deleting')) ?>"
+                        data-request-before-update="$el.trigger('unchange.oc.changeMonitor')"
                         data-request-confirm="<?= e(trans('quendistudio.dynamicpdf::lang.templates.delete_confirm', $name)) ?>">
                 </button>
             <?php endif ?>

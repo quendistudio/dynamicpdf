@@ -61,7 +61,9 @@ describe('TwigData', function () {
     });
 
     it('adds the url to a file, which does not append it', function () {
-        $file = new File(['disk_name' => 'abcdef0123456789.png', 'file_name' => 'logo.png']);
+        $file = new File;
+        $file->fromData(base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), 'logo.png');
+        $file->save();
 
         expect((new TwigData)->convert(['file' => $file])['file'])->toMatchArray(['path' => $file->getPath(), 'url' => $file->getPath()]);
     });

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Testing\Fakes\EventFake;
 use Quendistudio\DynamicPDF\Classes\Events;
 use Quendistudio\DynamicPDF\Classes\PDFManager;
 use Quendistudio\DynamicPDF\Classes\PDFWrapper;
@@ -58,10 +59,22 @@ describe('Global variables and events', function () {
 
     it('records a faked afterRender event without running its listeners', function () {
         Event::listen(Events::AFTER_RENDER, fn (): string => 'replaced');
-        Event::fake([Events::AFTER_RENDER]);
+        $dispatcher = Event::getFacadeRoot();
+        $fake = new class($dispatcher, [Events::AFTER_RENDER]) extends EventFake
+        {
+            public function fire($event, $payload = [], $halt = false)
+            {
+                return $this->dispatch($event, $payload, $halt);
+            }
+        };
+        Event::swap($fake);
 
-        expect(app('dynamicpdf')->parseTemplate($this->createTemplate(['content_html' => '<p>x</p>'])))->toBe('<p>x</p>');
-        Event::assertDispatched(Events::AFTER_RENDER);
+        try {
+            expect(app('dynamicpdf')->parseTemplate($this->createTemplate(['content_html' => '<p>x</p>'])))->toBe('<p>x</p>');
+            $fake->assertDispatched(Events::AFTER_RENDER);
+        } finally {
+            Event::swap($dispatcher);
+        }
     });
 
     it('exposes the variables a plugin registers with registerPDFVariables', function () {
@@ -75,14 +88,17 @@ describe('Global variables and events', function () {
                 return ['company' => 'Acme'];
             }
         };
-        (fn () => $this->plugins['Acme.Variables'] = $plugin)->call(PluginManager::instance());
+        (function () use ($plugin) {
+            $this->plugins['acme.variables'] = $plugin;
+            $this->normalizedMap['acme.variables'] = 'Acme.Variables';
+        })->call(PluginManager::instance());
         PDFManager::forgetInstance();
 
         try {
             $html = app('dynamicpdf')->parseTemplate($this->createTemplate(['content_html' => '<p>{{ company }}</p>']));
         } finally {
             (function () {
-                unset($this->plugins['Acme.Variables']);
+                unset($this->plugins['acme.variables'], $this->normalizedMap['acme.variables']);
             })->call(PluginManager::instance());
         }
 

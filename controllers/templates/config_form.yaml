@@ -4,20 +4,18 @@ form: $/quendistudio/dynamicpdf/models/template/fields.yaml
 
 modelClass: Quendistudio\DynamicPDF\Models\Template
 
-customMessages:
-    flashCreate: quendistudio.dynamicpdf::lang.templates.create_success
-    flashUpdate: quendistudio.dynamicpdf::lang.templates.update_success
-    flashDelete: quendistudio.dynamicpdf::lang.templates.delete_success
-
 defaultRedirect: quendistudio/dynamicpdf/templates
 
 create:
     title: quendistudio.dynamicpdf::lang.template.create_template
+    flashSave: quendistudio.dynamicpdf::lang.templates.create_success
     redirect: quendistudio/dynamicpdf/templates/update/:id
     redirectClose: quendistudio/dynamicpdf/templates
 
 update:
     title: quendistudio.dynamicpdf::lang.template.edit_template
+    flashSave: quendistudio.dynamicpdf::lang.templates.update_success
+    flashDelete: quendistudio.dynamicpdf::lang.templates.delete_success
     redirect: quendistudio/dynamicpdf/templates
     redirectClose: quendistudio/dynamicpdf/templates
 

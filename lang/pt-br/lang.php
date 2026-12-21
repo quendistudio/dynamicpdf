@@ -58,7 +58,7 @@ return [
         'edit_template' => 'Editar modelo',
         'not_found' => 'Não foi possível encontrar um modelo registrado com o código :code.',
         'view_follows' => 'Este é o modelo padrão do plugin, então as atualizações do plugin o alteram. Assim que você salvar suas próprias alterações, elas param.',
-        'view_follows_translation' => 'Este é o modelo padrão do plugin, então as atualizações do plugin o alteram. Neste site o título e o conteúdo são salvos como tradução; qualquer outra alteração interrompe as atualizações.',
+        'view_follows_translation' => 'Este é o modelo padrão do plugin, então as atualizações do plugin o alteram. As traduções armazenadas mantêm o título e o conteúdo para outros idiomas; qualquer outra alteração interrompe as atualizações.',
         'view_detached' => 'Este modelo tem as suas alterações, então as atualizações do plugin não o alteram mais.',
     ],
     'layouts' => [
@@ -72,7 +72,7 @@ return [
         'edit_layout' => 'Editar layout',
         'not_found' => 'Não foi possível encontrar um layout registrado com o código :code.',
         'view_follows' => 'Este é o layout padrão do plugin, então as atualizações do plugin o alteram. Assim que você salvar suas próprias alterações, elas param.',
-        'view_follows_translation' => 'Este é o layout padrão do plugin, então as atualizações do plugin o alteram. Neste site o HTML, o CSS e o texto dos números de página são salvos como tradução; qualquer outra alteração interrompe as atualizações.',
+        'view_follows_translation' => 'Este é o layout padrão do plugin, então as atualizações do plugin o alteram. As traduções armazenadas mantêm o HTML, o CSS e o texto dos números de página para outros idiomas; qualquer outra alteração interrompe as atualizações.',
         'view_detached' => 'Este layout tem as suas alterações, então as atualizações do plugin não o alteram mais.',
         'delete_in_use' => '{1} Este layout não pode ser excluído porque o modelo :templates o usa. Atribua outro layout a ele primeiro.|[2,*] Este layout não pode ser excluído porque estes modelos o usam: :templates. Atribua outro layout a eles primeiro.',
         'used_by' => 'Usado por',

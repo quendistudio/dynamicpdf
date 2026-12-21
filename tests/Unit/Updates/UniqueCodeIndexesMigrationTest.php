@@ -11,7 +11,7 @@ describe('add_unique_code_indexes', function () {
 
         foreach (['renatio_dynamicpdf_pdf_templates', 'renatio_dynamicpdf_pdf_layouts'] as $name) {
             Schema::table($name, function (Blueprint $table) use ($name) {
-                if (Schema::hasIndex($name, ['code'], 'unique')) {
+                if (schemaHasIndex($name, ['code'], 'unique')) {
                     $table->dropUnique(['code']);
                 }
             });
@@ -47,8 +47,8 @@ describe('add_unique_code_indexes', function () {
             ->toBe($keptLayout)
             ->and(DB::table('renatio_dynamicpdf_pdf_templates')->where('id', $losingTemplate)->exists())
             ->toBeFalse()
-            ->and(Schema::hasIndex('renatio_dynamicpdf_pdf_templates', ['code'], 'unique'))->toBeTrue()
-            ->and(Schema::hasIndex('renatio_dynamicpdf_pdf_layouts', ['code'], 'unique'))->toBeTrue();
+            ->and(schemaHasIndex('renatio_dynamicpdf_pdf_templates', ['code'], 'unique'))->toBeTrue()
+            ->and(schemaHasIndex('renatio_dynamicpdf_pdf_layouts', ['code'], 'unique'))->toBeTrue();
     });
 
     it('runs no schema change inside a transaction', function () {
@@ -78,7 +78,7 @@ describe('add_unique_code_indexes', function () {
         $migration->up();
         $migration->up();
 
-        expect(collect(Schema::getIndexes('renatio_dynamicpdf_pdf_templates'))->where('columns', ['code'])->pluck('unique')->all())
+        expect(collect(schemaIndexes('renatio_dynamicpdf_pdf_templates'))->where('columns', ['code'])->pluck('unique')->all())
             ->toBe([true]);
     });
 });

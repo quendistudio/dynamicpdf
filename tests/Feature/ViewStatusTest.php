@@ -1,7 +1,6 @@
 <?php
 
 use Backend\Classes\FormField;
-use Winter\Storm\Support\Facades\Site;
 use Quendistudio\DynamicPDF\Classes\PDFManager;
 use Quendistudio\DynamicPDF\Controllers\Layouts;
 use Quendistudio\DynamicPDF\Controllers\Templates;
@@ -37,19 +36,19 @@ describe('View status notice', function () {
     ]);
 
     it('does not warn a translator that translated fields detach the record', function () {
-        $site = $this->enableTranslation('de');
+        $this->enableTranslation('de');
         $template = $this->createTemplate(['code' => 'quendistudio.dynamicpdf::pdf.invoice', 'is_custom' => false]);
         $layout = $this->createLayout(['code' => 'quendistudio.dynamicpdf::pdf.layouts.default', 'is_custom' => false]);
 
-        $render = fn (Templates|Layouts $controller, int $id): string => Site::withContext($site->id, fn () => $controller->run('update', [$id])->getContent());
+        $render = fn (Templates|Layouts $controller, int $id): string => $this->withTranslateLocale('de', fn () => $controller->run('update', [$id])->getContent());
 
         expect($render(new Templates, $template->id))
-            ->toContain('title and content are saved as a translation')
+            ->toContain('Stored translations hold the title and content')
             ->not->toContain('title, description, content')
             ->and($render(new Layouts, $layout->id))
-            ->toContain('HTML, CSS and page number text are saved as a translation')
+            ->toContain('Stored translations hold the HTML, CSS and page number text')
             ->not->toContain('name, HTML, CSS');
-    });
+    })->skip(fn () => ! class_exists('Winter\Translate\Classes\Translator'), 'Winter.Translate is not installed');
 
     it('shows no notice on a record created in the backend', function () {
         expect(viewStatusField($this->createTemplate()))->hidden->toBeTrue();

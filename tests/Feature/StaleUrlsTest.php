@@ -9,7 +9,7 @@ describe('Stale and unknown URLs', function () {
         $html = $this->get(Backend::url("quendistudio/dynamicpdf/templates/index/{$tab}"))->assertOk()->getContent();
 
         expect($html)->toMatch('/<li class="active">\s*<a href="#templates"/');
-    })->with(['foo', 'Templates']);
+    })->with([['foo'], ['Templates']]);
 
     it('opens the layouts tab whatever the case of its name', function () {
         $html = $this->get(Backend::url('quendistudio/dynamicpdf/templates/index/Layouts'))->assertOk()->getContent();
@@ -27,7 +27,7 @@ describe('Stale and unknown URLs', function () {
 
         expect($response->status())->toBe(404)
             ->and($response->getContent())->toContain('999999');
-    })->with(['templates', 'layouts']);
+    })->with([['templates'], ['layouts']]);
 
     it('answers the HTML preview without an id with a 404 that says so', function () {
         $response = $this->get(Backend::url('quendistudio/dynamicpdf/templates/html'));
@@ -41,5 +41,5 @@ describe('Stale and unknown URLs', function () {
 
         expect($response->status())->toBe(200)
             ->and($response->getContent())->toContain(e(trans('backend::lang.form.missing_id')));
-    })->with(['templates', 'layouts']);
+    })->with([['templates'], ['layouts']]);
 });

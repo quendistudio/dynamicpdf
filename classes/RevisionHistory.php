@@ -126,7 +126,7 @@ class RevisionHistory
     protected function label(string $field): string
     {
         $formField = $this->formField($field);
-        $label = $formField?->get('label') ?: $formField?->get('tab');
+        $label = $formField?->label ?: $formField?->tab;
 
         return $label ? (string) trans($label) : Str::ucfirst(str_replace('_', ' ', $field));
     }
@@ -169,11 +169,11 @@ class RevisionHistory
     {
         $formField = $this->formField($field);
 
-        if ($formField?->get('type') !== 'dropdown') {
+        if ($formField?->type !== 'dropdown') {
             return null;
         }
 
-        $option = $formField->getOptionsFromModel($this->record, $formField->get('options'), null)[$value] ?? null;
+        $option = $formField->options()[$value] ?? null;
 
         return $option ? (string) trans((string) $option) : null;
     }

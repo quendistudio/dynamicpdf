@@ -17,7 +17,9 @@ use Quendistudio\DynamicPDF\Console\Export;
 use Quendistudio\DynamicPDF\Console\Import;
 use Quendistudio\DynamicPDF\Console\Render;
 use Quendistudio\DynamicPDF\Console\Sync;
+use Quendistudio\DynamicPDF\FormWidgets\MLCodeEditor;
 use Quendistudio\DynamicPDF\Listeners\ImportTranslateMessages;
+use Quendistudio\DynamicPDF\Models\Layout;
 use Quendistudio\DynamicPDF\Models\Template;
 use System\Classes\PluginBase;
 use System\Classes\PluginManager;
@@ -75,7 +77,73 @@ class Plugin extends PluginBase
             config(['dompdf.public_path' => public_path()]);
         }
 
-        Event::listen('rainlab.translate.themeScanner.afterScan', ImportTranslateMessages::class);
+        if (PluginManager::instance()->exists('Winter.Translate')) {
+            Event::listen('winter.translate.themeScanner.afterScan', ImportTranslateMessages::class);
+            Event::listen('backend.form.extendFieldsBefore', function ($widget): void {
+                $this->remapTranslatableCodeEditors($widget);
+            }, 0);
+        }
+    }
+
+    protected function remapTranslatableCodeEditors(object $widget): void
+    {
+        $model = $widget->model ?? null;
+
+        if (! $model instanceof Template && ! $model instanceof Layout) {
+            return;
+        }
+
+        $translatable = $model->methodExists('getTranslatableAttributes')
+            ? $model->getTranslatableAttributes()
+            : ($model->translatable ?? []);
+
+        $groups = [
+            &$widget->fields,
+        ];
+
+        if (is_array($widget->tabs)) {
+            $groups[] = &$widget->tabs['fields'];
+        }
+
+        if (is_array($widget->secondaryTabs)) {
+            $groups[] = &$widget->secondaryTabs['fields'];
+        }
+
+        foreach ($groups as &$fields) {
+            if (! is_array($fields)) {
+                continue;
+            }
+
+            foreach ($fields as $name => &$config) {
+                if (! is_array($config)) {
+                    continue;
+                }
+
+                $fieldName = explode('@', (string) $name, 2)[0];
+
+                if (in_array($fieldName, $translatable, true) && ($config['type'] ?? 'text') === 'codeeditor') {
+                    $config['type'] = 'mlcodeeditor';
+                }
+            }
+
+            unset($config);
+        }
+
+        unset($fields);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function registerFormWidgets()
+    {
+        if (! PluginManager::instance()->exists('Winter.Translate')) {
+            return [];
+        }
+
+        return [
+            MLCodeEditor::class => 'mlcodeeditor',
+        ];
     }
 
     /**
@@ -138,7 +206,7 @@ class Plugin extends PluginBase
         $filters = ['pdfasset' => [new PDFAsset, '__invoke']];
         $plugins = PluginManager::instance();
 
-        if (! $plugins->exists('RainLab.Translate') && ! $plugins->exists('Winter.Translate')) {
+        if (! $plugins->exists('Winter.Translate')) {
             $filters['_'] = [Lang::class, 'get'];
             $filters['__'] = [Lang::class, 'choice'];
         }

@@ -58,7 +58,7 @@ return [
         'edit_template' => 'Editar plantilla PDF',
         'not_found' => 'No se encontró una plantilla registrada con el código :code.',
         'view_follows' => 'Esta es la plantilla predeterminada del plugin, así que sus actualizaciones la modifican. En cuanto guardes tus propios cambios, dejan de hacerlo.',
-        'view_follows_translation' => 'Esta es la plantilla predeterminada del plugin, así que sus actualizaciones la modifican. En este sitio el título y el contenido se guardan como traducción; cualquier otro cambio detiene las actualizaciones.',
+        'view_follows_translation' => 'Esta es la plantilla predeterminada del plugin, así que sus actualizaciones la modifican. Las traducciones guardadas conservan el título y el contenido para otros idiomas; cualquier otro cambio detiene las actualizaciones.',
         'view_detached' => 'Esta plantilla tiene tus cambios, así que las actualizaciones del plugin ya no la modifican.',
     ],
     'layouts' => [
@@ -72,7 +72,7 @@ return [
         'edit_layout' => 'Editar diseño PDF',
         'not_found' => 'No se encontró un diseño registrado con el código :code.',
         'view_follows' => 'Este es el diseño predeterminado del plugin, así que sus actualizaciones lo modifican. En cuanto guardes tus propios cambios, dejan de hacerlo.',
-        'view_follows_translation' => 'Este es el diseño predeterminado del plugin, así que sus actualizaciones lo modifican. En este sitio el HTML, el CSS y el texto de los números de página se guardan como traducción; cualquier otro cambio detiene las actualizaciones.',
+        'view_follows_translation' => 'Este es el diseño predeterminado del plugin, así que sus actualizaciones lo modifican. Las traducciones guardadas conservan el HTML, el CSS y el texto de los números de página para otros idiomas; cualquier otro cambio detiene las actualizaciones.',
         'view_detached' => 'Este diseño tiene tus cambios, así que las actualizaciones del plugin ya no lo modifican.',
         'delete_in_use' => '{1} Este diseño no se puede eliminar porque lo usa la plantilla :templates. Asignale otro diseño primero.|[2,*] Este diseño no se puede eliminar porque lo usan estas plantillas: :templates. Asignales otro diseño primero.',
         'used_by' => 'Usado por',

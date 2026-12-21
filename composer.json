@@ -29,7 +29,11 @@
         "barryvdh/laravel-dompdf": "^3.1.2"
     },
     "suggest": {
+        "wintercms/wn-translate-plugin": "Stored template and layout translations in the backend (install the Winter.Translate plugin).",
         "endroid/qr-code": "Required by the pdf_qr() Twig function (QR codes as images, PNG needs ext-gd).",
         "picqer/php-barcode-generator": "Required by the pdf_barcode() Twig function (EAN-13, Code 128 and other barcodes)."
+    },
+    "require-dev": {
+        "pestphp/pest": "^1.23"
     }
 }

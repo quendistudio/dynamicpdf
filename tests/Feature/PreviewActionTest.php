@@ -11,7 +11,7 @@ describe('Preview PDF action', function () {
 
         expect($response->status())->toBe(200)
             ->and($response->headers->get('Content-Type'))->toBe('application/pdf');
-    })->with(['templates', 'layouts']);
+    })->with([['templates'], ['layouts']]);
 });
 
 describe('Preview HTML action', function () {

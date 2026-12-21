@@ -1,0 +1,15 @@
+<div
+    id="<?= $this->getId('mlControl') ?>"
+    data-control="mlcodeeditor"
+    data-value-element="#<?= $this->getId('value') ?>"
+    data-placeholder-field="#<?= $this->getId('value') ?>"
+    data-default-locale="<?= $defaultLocale->code ?>"
+    data-auto-translate-handler="<?= $this->getEventHandler('onAutoTranslate') ?>"
+    class="field-multilingual field-multilingual-codeeditor dropdown <?= $stretch ? 'layout-relative stretch' : '' ?>">
+
+    <?= $codeeditor ?>
+
+    <?= $this->makeMLPartial('locale_selector') ?>
+
+    <?= $this->makeMLPartial('locale_values') ?>
+</div>
