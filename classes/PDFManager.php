@@ -3,76 +3,110 @@
 namespace Renatio\DynamicPDF\Classes;
 
 use October\Rain\Support\Traits\Singleton;
+use System\Classes\PluginBase;
 use System\Classes\PluginManager;
 
 class PDFManager
 {
     use Singleton;
 
-    protected $registeredTemplates;
+    /** @var array<string, string> */
+    protected array $registeredTemplates = [];
 
-    protected $registeredLayouts;
+    /** @var array<string, string> */
+    protected array $registeredLayouts = [];
 
-    public function loadRegisteredTemplates()
+    /** @var array<string, mixed> */
+    protected array $registeredVariables = [];
+
+    protected bool $loaded = false;
+
+    /**
+     * @deprecated Use loadRegistrations().
+     */
+    public function loadRegisteredTemplates(): void
     {
-        $plugins = PluginManager::instance()->getPlugins();
+        $this->loadRegistrations();
+    }
 
-        foreach ($plugins as $plugin) {
-            if (method_exists($plugin, 'registerPDFLayouts')) {
-                $layouts = $plugin->registerPDFLayouts();
+    public function loadRegistrations(): void
+    {
+        if ($this->loaded) {
+            return;
+        }
 
-                if (is_array($layouts)) {
-                    $this->registerLayouts($layouts);
-                }
+        $this->loaded = true;
+
+        foreach (PluginManager::instance()->getPlugins() as $plugin) {
+            if (! $plugin instanceof PluginBase) {
+                continue;
             }
 
-            if (method_exists($plugin, 'registerPDFTemplates')) {
-                $templates = $plugin->registerPDFTemplates();
+            if (method_exists($plugin, 'registerPDFLayouts') && is_array($layouts = $plugin->registerPDFLayouts())) {
+                $this->registerLayouts($layouts);
+            }
 
-                if (is_array($templates)) {
-                    $this->registerTemplates($templates);
-                }
+            if (method_exists($plugin, 'registerPDFTemplates') && is_array($templates = $plugin->registerPDFTemplates())) {
+                $this->registerTemplates($templates);
+            }
+
+            if (method_exists($plugin, 'registerPDFVariables') && is_array($variables = $plugin->registerPDFVariables())) {
+                $this->registerVariables($variables);
             }
         }
     }
 
-    public function listRegisteredLayouts()
+    /**
+     * @return array<string, string>
+     */
+    public function listRegisteredLayouts(): array
     {
-        if ($this->registeredLayouts === null) {
-            $this->loadRegisteredTemplates();
-        }
+        $this->loadRegistrations();
 
         return $this->registeredLayouts;
     }
 
-    public function listRegisteredTemplates()
+    /**
+     * @return array<string, string>
+     */
+    public function listRegisteredTemplates(): array
     {
-        if ($this->registeredTemplates === null) {
-            $this->loadRegisteredTemplates();
-        }
+        $this->loadRegistrations();
 
         return $this->registeredTemplates;
     }
 
-    public function registerLayouts(array $definitions)
+    /**
+     * @return array<string, mixed>
+     */
+    public function listRegisteredVariables(): array
     {
-        if (! $this->registeredLayouts) {
-            $this->registeredLayouts = [];
-        }
+        $this->loadRegistrations();
 
-        $definitions = array_combine($definitions, $definitions);
-
-        $this->registeredLayouts = $definitions + $this->registeredLayouts;
+        return $this->registeredVariables;
     }
 
-    public function registerTemplates(array $definitions)
+    /**
+     * @param  array<string>  $definitions
+     */
+    public function registerLayouts(array $definitions): void
     {
-        if (! $this->registeredTemplates) {
-            $this->registeredTemplates = [];
-        }
+        $this->registeredLayouts = array_combine($definitions, $definitions) + $this->registeredLayouts;
+    }
 
-        $definitions = array_combine($definitions, $definitions);
+    /**
+     * @param  array<string>  $definitions
+     */
+    public function registerTemplates(array $definitions): void
+    {
+        $this->registeredTemplates = array_combine($definitions, $definitions) + $this->registeredTemplates;
+    }
 
-        $this->registeredTemplates = $definitions + $this->registeredTemplates;
+    /**
+     * @param  array<string, mixed>  $variables
+     */
+    public function registerVariables(array $variables): void
+    {
+        $this->registeredVariables = array_merge($this->registeredVariables, $variables);
     }
 }

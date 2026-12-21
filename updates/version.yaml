@@ -29,7 +29,7 @@ v3.0.5: Support LESS in PDF layouts.
 v4.0.0: Require PHP 7.1. Please see upgrade guide before update.
 v4.0.1: Fix error when active theme is not set.
 v4.0.2:
-    - Allow to register mail templates and layouts.
+    - Allow to register PDF templates and layouts.
     - add_is_custom_to_templates_table.php
     - add_is_locked_to_layouts_table.php
 v4.0.3:
@@ -54,3 +54,21 @@ v7.1.1: Minor fix.
 v7.1.2: Allow self signed certificates on development environment.
 v8.0.1: Support October 4.
 v8.0.2: Update dependencies.
+v8.0.3: Refactor to use pluck() function.
+v9.0.0:
+    - Security release. Templates render in a Twig sandbox and previews never run inline PHP.
+    - Require PHP 8.2 and October CMS 4.4.
+    - New editor with Twig autocomplete, live previews and a version history with diffs.
+    - Granular permissions and translations for templates and layouts.
+    - Page numbers on layouts, QR codes and barcodes, |pdfasset filter.
+    - Export, import, sync, check and render commands, PDF::fake() for tests.
+    - 20260907_0001_add_sample_data_to_templates_table.php
+    - 20260907_0002_add_unique_code_indexes.php
+    - 20260930_0001_unlock_edited_layouts.php
+    - 20260930_0002_grant_granular_permissions.php
+    - 20261006_0001_widen_content_columns.php
+    - 20261007_0001_add_page_numbers_to_layouts_table.php
+    - 20261012_0001_replace_is_locked_with_is_custom_on_layouts.php
+    - 20261012_0002_create_revisions_table.php
+v9.0.1:
+    - Keep TLS verification on in production, log sandbox misses, whitespace-tolerant layout detection.

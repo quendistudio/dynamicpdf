@@ -4,64 +4,40 @@ namespace Renatio\DynamicPDF\Controllers;
 
 use Backend\Behaviors\FormController;
 use Backend\Classes\Controller;
-use Backend\Facades\BackendMenu;
-use October\Rain\Exception\ApplicationException;
-use October\Rain\Support\Facades\Flash;
-use Renatio\DynamicPDF\Classes\PDF;
-use System\Classes\SettingsManager;
+use Backend\Facades\Backend;
+use Illuminate\Http\RedirectResponse;
+use Renatio\DynamicPDF\Traits\ManagesViewRecords;
 
 class Layouts extends Controller
 {
+    use ManagesViewRecords;
+
+    /** @var array<int, string> */
     public $requiredPermissions = ['renatio.dynamicpdf.manage_layouts'];
 
+    /** @var array<int, class-string> */
     public $implement = [
         FormController::class,
     ];
 
+    /** @var string */
     public $formConfig = 'config_form.yaml';
 
     public function __construct()
     {
         parent::__construct();
 
-        BackendMenu::setContext('October.System', 'system', 'settings');
-        SettingsManager::setContext('Renatio.DynamicPDF', 'templates');
+        $this->addViewPath($this->guessViewPathFrom(Templates::class), true);
+
+        $this->setSettingsContext();
+        $this->addJs('/plugins/renatio/dynamicpdf/assets/js/preview.js?v=3');
+        $this->addJs('/plugins/renatio/dynamicpdf/assets/js/variables.js?v=8');
+        $this->addCss('/plugins/renatio/dynamicpdf/assets/css/revisions.css?v=5');
+        $this->addCss('/plugins/renatio/dynamicpdf/assets/css/editor.css?v=4');
     }
 
-    public function previewPdf($id)
+    public function index(): RedirectResponse
     {
-        $this->pageTitle = e(trans('renatio.dynamicpdf::lang.templates.preview_pdf'));
-
-        try {
-            $model = $this->formFindModelObject($id);
-        } catch (ApplicationException $e) {
-            return $this->handleError($e);
-        }
-
-        return PDF::loadLayout($model->code)
-            ->setLogOutputFile(storage_path('temp/log.htm'))
-            ->setIsRemoteEnabled(true)
-            ->setDpi(300)
-            ->setIsPhpEnabled(! config('cms.safe_mode'))
-            ->stream();
-    }
-
-    public function html($id)
-    {
-        $model = $this->formFindModelObject($id);
-
-        return response($model->html);
-    }
-
-    public function update_onResetDefault($recordId)
-    {
-        $model = $this->formFindModelObject($recordId);
-
-        $model->fillFromCode();
-        $model->save();
-
-        Flash::success(e(trans('backend::lang.form.reset_success')));
-
-        return redirect()->refresh();
+        return Backend::redirect('renatio/dynamicpdf/templates/index/layouts');
     }
 }

@@ -2,107 +2,140 @@
 
 namespace Renatio\DynamicPDF\Classes;
 
-use Exception;
-use October\Rain\Support\Facades\Event;
-use RainLab\Translate\Classes\ThemeScanner;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Renatio\DynamicPDF\Models\Layout;
 use Renatio\DynamicPDF\Models\Template;
+use Throwable;
 
 class SyncTemplates
 {
-    public function handle()
+    /** @var array<string, array<int, string>> */
+    protected array $report = ['created' => [], 'updated' => [], 'deleted' => [], 'failed' => []];
+
+    public function handle(bool $prune = false): void
     {
-        try {
-            $this->checkFontsDir();
+        $this->report = ['created' => [], 'updated' => [], 'deleted' => [], 'failed' => []];
 
-            $this->createLayouts();
+        $this->sync(Layout::class, PDFManager::instance()->listRegisteredLayouts());
 
-            $registeredTemplates = PDFManager::instance()->listRegisteredTemplates();
+        if ($prune) {
+            $this->deleteOrphanedTemplates();
+        }
 
-            if (! $registeredTemplates) {
-                return;
-            }
+        $this->sync(Template::class, PDFManager::instance()->listRegisteredTemplates());
+    }
 
-            $dbTemplates = Template::lists('is_custom', 'code');
+    /**
+     * @return array<string, array<int, string>>
+     */
+    public function report(): array
+    {
+        return $this->report;
+    }
 
-            $this->clearNonCustomizedTemplates($dbTemplates, $registeredTemplates);
+    /**
+     * @return array<int, string>
+     */
+    public function orphanedTemplates(): array
+    {
+        return Template::followingView()
+            ->whereNotIn('code', array_keys(PDFManager::instance()->listRegisteredTemplates()))
+            ->orderBy('code')
+            ->pluck('code')
+            ->all();
+    }
 
-            $newTemplates = array_diff_key($registeredTemplates, $dbTemplates);
-
-            $this->createTemplates($newTemplates);
-
-            $this->scanTranslatedMessages();
-        } catch (Exception $e) {
-            //
+    protected function deleteOrphanedTemplates(): void
+    {
+        foreach (Template::whereIn('code', $this->orphanedTemplates())->get() as $template) {
+            $this->write(Template::class, (string) $template->code, 'deleted', fn (): ?bool => $template->delete());
         }
     }
 
-    protected function createLayouts()
+    /**
+     * @param  class-string<Layout|Template>  $model
+     * @param  array<string, string>  $views
+     */
+    protected function sync(string $model, array $views): void
     {
-        $registeredLayouts = PDFManager::instance()->listRegisteredLayouts();
-
-        if (! $registeredLayouts) {
+        if ($views === []) {
             return;
         }
 
-        $dbLayouts = Layout::lists('code', 'code');
+        $this->refresh($model, $views);
+        $this->create($model, $views);
+    }
 
-        foreach ($registeredLayouts as $code) {
-            if (array_key_exists($code, $dbLayouts)) {
+    /**
+     * A view file read mid-deploy can parse to no content or a layout that does not resolve
+     * yet; neither may wipe the stored row.
+     *
+     * @param  class-string<Layout|Template>  $model
+     * @param  array<string, string>  $views
+     */
+    protected function refresh(string $model, array $views): void
+    {
+        /** @var Collection<int, Layout|Template> $records */
+        $records = $model::followingView()
+            ->whereIn('code', array_keys($views))
+            ->get();
+
+        foreach ($records as $record) {
+            if ($record->viewReadFailed()) {
+                $this->report['failed'][] = $record->code;
+
                 continue;
             }
 
-            $layout = new Layout;
-            $layout->code = $code;
-            $layout->is_locked = true;
-            $layout->fillFromView($code);
-            $layout->save();
+            $this->write($model, $record->code, 'updated', fn (): bool => $record->inDefaultLocale(function () use ($record): bool {
+                if (! $record->content_html || ! $record->isDirty($record::VIEW_FIELDS)) {
+                    return false;
+                }
+
+                if ($record instanceof Template && $record->layout_id === null && $record->getOriginal('layout_id') !== null) {
+                    return false;
+                }
+
+                $record->forceSave();
+
+                return true;
+            }));
         }
     }
 
-    protected function clearNonCustomizedTemplates($dbTemplates, $registeredTemplates)
+    /**
+     * @param  class-string<Layout|Template>  $model
+     * @param  array<string, string>  $views
+     */
+    protected function create(string $model, array $views): void
     {
-        foreach ($dbTemplates as $code => $isCustom) {
-            if ($isCustom) {
-                continue;
-            }
+        $stored = $model::query()->pluck('code', 'code')->all();
 
-            if (! array_key_exists($code, $registeredTemplates)) {
-                Template::whereCode($code)->delete();
-            }
+        foreach (array_diff_key($views, $stored) as $code) {
+            $this->write($model, $code, 'created', function () use ($model, $code): void {
+                $record = new $model;
+                $record->markAsFollowingView();
+                $record->fillFromView($code);
+                $record->forceSave();
+            });
         }
     }
 
-    protected function createTemplates($templates)
+    /**
+     * @param  class-string  $model
+     */
+    protected function write(string $model, string $code, string $outcome, callable $write): void
     {
-        foreach ($templates as $code) {
-            $template = new Template;
-            $template->fillFromView($code);
-            $template->forceSave();
-        }
-    }
-
-    protected function checkFontsDir()
-    {
-        if (! file_exists(config('dompdf.options.font_dir'))) {
-            mkdir(config('dompdf.options.font_dir'), 0755, true);
-        }
-    }
-
-    protected function scanTranslatedMessages()
-    {
-        Event::listen('rainlab.translate.themeScanner.afterScan', function (ThemeScanner $scanner) {
-            $messages = [];
-
-            foreach (Layout::all() as $layout) {
-                $messages = array_merge($messages, $scanner->parseContent($layout->content_html));
+        try {
+            if ($write() !== false) {
+                $this->report[$outcome][] = $code;
             }
+        } catch (UniqueConstraintViolationException) {
+        } catch (Throwable $e) {
+            $this->report['failed'][] = $code;
 
-            foreach (Template::all() as $template) {
-                $messages = array_merge($messages, $scanner->parseContent($template->content_html));
-            }
-
-            $scanner->importMessages($messages);
-        });
+            FailureLog::instance()->logOnce($model, $code, "Renatio.DynamicPDF could not sync {$code}: {$e->getMessage()}", $e);
+        }
     }
 }

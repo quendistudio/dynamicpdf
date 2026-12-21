@@ -5,84 +5,175 @@ namespace Renatio\DynamicPDF\Controllers;
 use Backend\Behaviors\FormController;
 use Backend\Behaviors\ListController;
 use Backend\Classes\Controller;
-use Backend\Facades\BackendMenu;
+use Backend\Facades\Backend;
+use Backend\Facades\BackendAuth;
+use Illuminate\Http\RedirectResponse;
 use October\Rain\Exception\ApplicationException;
+use October\Rain\Exception\ForbiddenException;
 use October\Rain\Support\Facades\Flash;
-use Renatio\DynamicPDF\Classes\PDF;
-use System\Classes\SettingsManager;
+use Renatio\DynamicPDF\Models\Layout;
+use Renatio\DynamicPDF\Models\Template;
+use Renatio\DynamicPDF\Traits\ManagesViewRecords;
 
 class Templates extends Controller
 {
+    use ManagesViewRecords;
+
+    protected const LIST_MODELS = ['templates' => Template::class, 'layouts' => Layout::class];
+
+    /** @var array<int, string> */
     public $requiredPermissions = ['renatio.dynamicpdf.manage_templates'];
 
+    /** @var array<int, class-string> */
     public $implement = [
         ListController::class,
         FormController::class,
     ];
 
+    /** @var array<string, string> */
     public $listConfig = [
         'templates' => 'config_templates_list.yaml',
         'layouts' => 'config_layouts_list.yaml',
     ];
 
+    /** @var string */
     public $formConfig = 'config_form.yaml';
 
     public function __construct()
     {
+        /** Dropped before parent::__construct() so ListController never builds the layouts list. */
+        if (! self::canManageLayouts()) {
+            unset($this->listConfig['layouts']);
+        }
+
         parent::__construct();
 
-        BackendMenu::setContext('October.System', 'system', 'settings');
-        SettingsManager::setContext('Renatio.DynamicPDF', 'templates');
+        $this->setSettingsContext();
+        $this->addJs('/plugins/renatio/dynamicpdf/assets/js/preview.js?v=3');
+        $this->addJs('/plugins/renatio/dynamicpdf/assets/js/variables.js?v=8');
+        $this->addCss('/plugins/renatio/dynamicpdf/assets/css/revisions.css?v=5');
+        $this->addCss('/plugins/renatio/dynamicpdf/assets/css/editor.css?v=4');
     }
 
-    public function index($tab = null)
+    protected static function canManageLayouts(): bool
+    {
+        return (bool) BackendAuth::userHasAccess(self::permission('layouts'));
+    }
+
+    protected static function permission(string $definition): string
+    {
+        return "renatio.dynamicpdf.manage_{$definition}";
+    }
+
+    protected static function definitionOf(Template|Layout $record): string
+    {
+        return $record instanceof Layout ? 'layouts' : 'templates';
+    }
+
+    public function index(?string $tab = null): void
     {
         $this->asExtension('ListController')->index();
 
+        $tab = strtolower((string) $tab);
+
         $this->bodyClass = 'compact-container';
-        $this->vars['activeTab'] = $tab ?: 'templates';
+        $this->vars['canManageLayouts'] = self::canManageLayouts();
+        $this->vars['activeTab'] = array_key_exists($tab, $this->listConfig) ? $tab : 'templates';
     }
 
-    public function formBeforeSave($model)
+    public function index_onDuplicateRecord(): RedirectResponse
     {
-        $model->is_custom = 1;
+        $definition = $this->listDefinition();
+        $this->checkListPermission($definition, 'create');
+        $copy = $this->findListRecord($definition)->duplicate();
+
+        Flash::success(trans('renatio.dynamicpdf::lang.templates.duplicate_success'));
+
+        return Backend::redirect("renatio/dynamicpdf/{$definition}/update/{$copy->id}");
     }
 
-    public function previewPdf($id)
+    /**
+     * @return array<string, string>
+     */
+    public function index_onResetRecord(): array
     {
-        $this->pageTitle = e(trans('renatio.dynamicpdf::lang.templates.preview_pdf'));
+        $definition = $this->listDefinition();
+        $this->checkListPermission($definition, 'update');
+        $this->resetToView($this->findListRecord($definition));
 
-        try {
-            $model = $this->formFindModelObject($id);
-        } catch (ApplicationException $e) {
-            return $this->handleError($e);
+        Flash::success(e(trans('renatio.dynamicpdf::lang.templates.reset_success')));
+
+        return $this->listRefresh($definition);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function index_onDeleteRecord(): array
+    {
+        $definition = $this->listDefinition();
+        $this->checkListPermission($definition, 'delete');
+        $model = $this->findListRecord($definition);
+
+        if ($model->hasView()) {
+            throw new ApplicationException(trans('renatio.dynamicpdf::lang.templates.delete_view_refused'));
         }
 
-        return PDF::loadTemplate($model->code)
-            ->setLogOutputFile(storage_path('temp/log.htm'))
-            ->setIsRemoteEnabled(true)
-            ->setDpi(300)
-            ->setIsPhpEnabled(! config('cms.safe_mode'))
-            ->stream();
+        $model->delete();
+
+        Flash::success(e(trans('renatio.dynamicpdf::lang.templates.delete_success')));
+
+        return $this->listRefresh($definition);
     }
 
-    public function html($id)
+    /**
+     * @param  Template|Layout  $record
+     * @param  string|null  $definition
+     * @return string|array<string, bool>|null
+     */
+    public function listOverrideRecordUrl($record, $definition = null): string|array|null
     {
-        $model = $this->formFindModelObject($id);
+        $permission = self::permission((string) $definition);
 
-        return response($model->html);
+        if (BackendAuth::userHasAccess("{$permission}.update")) {
+            return null;
+        }
+
+        if (BackendAuth::userHasAccess("{$permission}.preview")) {
+            return "renatio/dynamicpdf/{$definition}/preview/{$record->id}";
+        }
+
+        return ['clickable' => false];
     }
 
-    public function update_onResetDefault($recordId)
+    protected function listDefinition(): string
     {
-        $model = $this->formFindModelObject($recordId);
+        $definition = post('definition');
 
-        $model->fillFromCode();
-        $model->is_custom = 0;
-        $model->save();
+        return is_string($definition) && isset(self::LIST_MODELS[$definition]) ? $definition : 'templates';
+    }
 
-        Flash::success(e(trans('backend::lang.form.reset_success')));
+    protected function checkListPermission(string $definition, string $action): void
+    {
+        if (! BackendAuth::userHasAccess(self::permission($definition) . ".{$action}")) {
+            throw new ForbiddenException;
+        }
+    }
 
-        return redirect()->refresh();
+    protected function findListRecord(string $definition): Template|Layout
+    {
+        if ($definition === 'layouts' && ! self::canManageLayouts()) {
+            throw new ForbiddenException;
+        }
+
+        $id = (int) post('id');
+        $class = self::LIST_MODELS[$definition];
+        $model = $class::find($id);
+
+        if (! $model) {
+            throw new ApplicationException(trans('backend::lang.model.not_found', ['class' => $class, 'id' => $id]));
+        }
+
+        return $model;
     }
 }
